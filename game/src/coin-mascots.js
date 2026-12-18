@@ -58,6 +58,12 @@ const BOSS_CAST = {
   ETF:['dragon','#7c8fa2','#edf4fb','shield'], MAKER:['wizard','#b45309','#fef3c7','gem'],
   RAVEN:['fox','#334155','#e2e8f0','moon'], COBRA:['dog','#14b8a6','#ccfbf1','crown'],
   MOOSE:['bull','#92400e','#fef3c7','horns'], FOX:['fox','#fb7185','#ffe4e6','scarf'],
+  QUOK:['bunny','#0f766e','#ccfbf1','crown'], CRSH:['meteor','#b91c1c','#fee2e2','bolt'],
+  PEGG:['penguin','#d97706','#fef3c7','shield'], FRKL:['robot','#475569','#e2e8f0','gem'],
+  ORCL:['owl','#7c3aed','#ede9fe','glasses'], LYNX:['cat','#ea580c','#ffedd5','scarf'],
+  DROP:['frog','#0891b2','#cffafe','drop'], SHRT:['shrew','#be123c','#ffe4e6','cap'],
+  NORI:['otter','#15803d','#dcfce7','wave'], TRSY:['turtle','#854d0e','#fef3c7','shield'],
+  VOLA:['snake','#6d28d9','#ede9fe','star'], MOON:['axolotl','#0369a1','#e0f2fe','planet'],
 };
 
 function circ(ctx, x, y, r, fill, stroke = INK, lw = 0) {
@@ -384,6 +390,27 @@ const DRAW = {
     eyes(ctx, cx, cy - r * .18, r); smile(ctx, cx, cy + r * .2, r, true); cheeks(ctx, cx, cy + r * .08, r);
   },
 };
+
+// 120 expedition editions: distinct original creature, palette and accessory
+// combinations generated from 10 themed expeditions × 12 creature names.
+const expeditionPrefixes=['SO','LU','NE','CO','AR','VE','CS','AM','PR','CM'];
+const expeditionCreatures=[
+  ['axolotl','AX'],['penguin','PU'],['bear','TA'],['frog','MA'],['bunny','QU'],['penguin','NA'],
+  ['owl','FI'],['turtle','PA'],['dog','CA'],['cat','OC'],['bird','KI'],['bull','WO'],
+];
+const expeditionPalettes=[
+  ['#f97316','#fff3d6'],['#38bdf8','#e0f2fe'],['#8b5cf6','#ede9fe'],['#14b8a6','#ccfbf1'],
+  ['#ec4899','#fce7f3'],['#84cc16','#ecfccb'],['#f43f5e','#ffe4e6'],['#0f766e','#ccfbf1'],
+  ['#d97706','#fef3c7'],['#6366f1','#e0e7ff'],
+];
+const expeditionAccessories=['rocket','wave','star','bolt','scarf','glasses','shield','gem','planet','leaf','cap','crown'];
+for(let edition=0;edition<expeditionPrefixes.length;edition++){
+  expeditionCreatures.forEach(([kind,suffix],creatureIndex)=>{
+    const ticker=`${expeditionPrefixes[edition]}${suffix}`;
+    const [body,accent]=expeditionPalettes[edition];
+    FICTIONAL_CAST[ticker]=[kind,body,accent,expeditionAccessories[(creatureIndex+edition)%expeditionAccessories.length]];
+  });
+}
 
 function accessory(ctx, kind, cx, cy, r) {
   ctx.save();

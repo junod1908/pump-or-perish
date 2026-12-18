@@ -1,6 +1,7 @@
 import { counterMultiplier, weaknessSuit } from './counter-suits.js';
 import { recordSuit } from './combo-chain.js';
 import { applyMoonshot } from './moonshot.js';
+import { BOSSES } from './opponents.js';
 
 export function resolveTurn(state, cardIndex, stance, leveraged=false, snapshot={}) {
   if(state.screen!=='battle'||!state.hand[cardIndex]) return {ok:false};
@@ -59,6 +60,6 @@ export function resolveTurn(state, cardIndex, stance, leveraged=false, snapshot=
   state.enemyIndex++; state.lastDamage=damage; state.floatDamage=damage||incoming; state.floatLife=50; state.selected=(state.selected+1)%Math.max(1,state.hand.length);
   state.forecast=((state.turn+state.stage)%2)?'DUMP':'PUMP';
   if(state.hp<=0){state.hp=0;state.screen='loss';}
-  else if(state.bossHp<=0){state.stage++;state.stats.cleared++;state.capital+=18;state.screen=state.stage>=12?'champion':'draft';}
+  else if(state.bossHp<=0){state.stage++;state.stats.cleared++;state.capital+=18;state.screen=state.stage>=BOSSES.length?'champion':'draft';}
   return {ok:true,damage,incoming,trend,foeTrend};
 }

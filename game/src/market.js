@@ -1,6 +1,25 @@
 import { SUITS } from './coins.js';
-export const SHOCKS=['Influencer Tweet','Exchange Maintenance','Whale Movement','Regulation Headline','ETF Approval','Exchange Hack','Celebrity Endorsement','Network Congestion','Stablecoin Depeg','Halving Hype','Short Squeeze','Bear Market','Meme Mania','Oracle Glitch','Liquidity Drought','Flash Crash','Green Candle Rally','Midnight Rug'];
-const effects=[.07,-.08,.1,-.07,.12,-.16,.08,-.06,-.13,.11,.14,-.12,.1,-.09,-.15,-.18,.16,-.2];
+
+// Each named shock has its own signed market drift. One different shock lands
+// every third turn, repeating only after the full 36-event tape has played.
+const shockData=[
+  ['Influencer Tweet', .07], ['Exchange Maintenance', -.08], ['Whale Movement', .10],
+  ['Regulation Headline', -.07], ['ETF Approval', .12], ['Exchange Hack', -.16],
+  ['Celebrity Endorsement', .08], ['Network Congestion', -.06], ['Stablecoin Depeg', -.13],
+  ['Halving Hype', .11], ['Short Squeeze', .14], ['Bear Market', -.12],
+  ['Meme Mania', .09], ['Oracle Glitch', -.09], ['Liquidity Drought', -.15],
+  ['Flash Crash', -.18], ['Green Candle Rally', .16], ['Midnight Rug', -.20],
+  ['Treasury Buyback', .13], ['Bridge Delay', -.10], ['Gaming Launch', .05],
+  ['Validator Outage', -.14], ['Creator Airdrop', .17], ['Mining Cost Spike', -.17],
+  ['Protocol Upgrade', .06], ['Options Expiry', -.05], ['Retail Wave', .19],
+  ['Funding Flip', -.19], ['Stable Reserve Audit', .04], ['Chain Congestion', -.22],
+  ['New Market Listing', .20], ['Tax Season Rumor', -.04], ['Compute Breakthrough', .18],
+  ['Liquidity Unlock', -.03], ['Weekend Gap', .15], ['Buyback Rumor', -.02],
+];
+
+export const SHOCKS=shockData.map(([name])=>name);
+const effects=shockData.map(([,effect])=>effect);
+
 export function tickMarket(state){
   state.turn++;
   const shockIndex=state.turn%3===0?((state.turn/3-1)%SHOCKS.length):-1;
@@ -16,4 +35,14 @@ export function tickMarket(state){
   }
   state.shock=shock; return shock;
 }
+
+export function validateMarket(){
+  const uniqueNames=new Set(SHOCKS).size;
+  const uniqueEffects=new Set(effects).size;
+  if(SHOCKS.length!==36||uniqueNames!==36||uniqueEffects!==36){
+    throw new Error('Market catalogue must have 36 unique shocks and effects.');
+  }
+  return {shocks:SHOCKS.length,uniqueNames,uniqueEffects};
+}
+
 export const suitInfo=name=>SUITS.find(s=>s.name===name);
