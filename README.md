@@ -1,10 +1,10 @@
-# Pump or Perish: 120 Coin Cards, 12 Bracket Bosses & 18 Market Shocks — Leverage, Rug Pulls and Pack Openings
+# Pump or Perish: 120 Coin Cards, 12 Bosses, 18 Shocks, Moonshot Chains & Pump Combos
 
 ![make.fun](https://make.fun/badge/best-card-game-20261218-0000.svg) ![rank](https://make.fun/badge/best-card-game-20261218-0000/junod1908/pump-or-perish/rank.svg) ![reward](https://make.fun/badge/best-card-game-20261218-0000/junod1908/pump-or-perish/reward.svg)
 
 Entered in [make.fun best card game](https://make.fun/c/best-card-game-20261218-0000).
 
-Read a simulated market, counter a boss's telegraphed coin, and decide whether to go LONG, SHORT, HOLD, or risk 3x leverage. Pumps hit harder on a LONG; dumps reward a SHORT. A countering suit deals 50% more damage, while a countered suit deals 25% less.
+Read a simulated market, counter a boss's telegraphed intent and suit, then choose LONG, SHORT, HOLD, or 3× leverage. Three cards in a row with the same suit connect into a chain and trigger **MOONSHOT x5** damage. **Pump Combo** rewards consecutive counter reads, **Weakness Break** makes a boss's weak suit hit 40% harder, and **Candle Forecast** telegraphs whether LONG or SHORT gains 20% damage.
 
 ## Countable scale
 
@@ -23,6 +23,8 @@ Prices move in a seeded local simulation. Every third turn triggers a market sho
 
 - `game/index.html`, `game/style.css` — accessible page shell and responsive high contrast layout.
 - `game/src/main.js` — game state, controls, render loop, deterministic screenshot states, `window.__pump` checker hooks.
+- `game/src/combo-chain.js`, `game/src/moonshot.js` — played-suit history, three-card chain detection, x5 damage, connected chain display.
+- `game/src/boss-tells.js`, `game/src/counter-suits.js` — readable boss intent, counter choice and suit matchup rules.
 - `game/src/coins.js` — catalogue, suit shapes, abilities, validator.
 - `game/src/market.js` — seeded price ticks and shock events.
 - `game/src/battle.js` — stance, suit counters, damage, leverage, liquidation, win and loss.
@@ -32,7 +34,7 @@ Prices move in a seeded local simulation. Every third turn triggers a market sho
 - `game/src/hud.js`, `game/src/screens.js` — HUD, title and run recap.
 - `game/src/input.js`, `game/src/audio.js`, `game/src/juice.js` — keyboard/mouse, WebAudio, impact feedback.
 
-Cards use a six-signal readability system: portrait body in one saturated frame colour with a thick dark outline, a bright name-pill sticker straddling the top edge, a large coloured suit badge with its shape inside (diamond, star, hexagon, triangle, circle) so suits read by colour AND shape, an art window with no text box, and a bottom strip with two numbers only — big Power and the green/red % move. The battle screen shows the suit counter cycle legend and the boss's telegraphed intent. The table is a bright mint-green trading floor with white panels so every card, suit badge and HP total reads at thumbnail size; the pack screen stages a tilted foil pouch beside the five dealt cards, and the end screen shows CHAMPION and LIQUIDATED side by side.
+Cards use suit-coloured frames, large Power and move values, a prominent suit badge with its shape, and original mascot art. The cover shows two cards colliding under a boss tell and damage number; the battle table keeps both hands, HP totals, intent, forecasts, combos and the Moonshot chain visible. The pack shot shows the 120-mascot collection, 12 boss portraits and all 18 shocks; the end shot presents bright WIN and LOSS panels side by side.
 
 Run `node serve.ts` and open `http://localhost:8080`. Append `?shot=cover`, `?shot=pack`, `?shot=battle`, `?shot=champion`, or `?shot=draft` for stable staged scenes.
 

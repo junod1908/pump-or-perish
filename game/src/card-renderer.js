@@ -16,12 +16,10 @@ export const INK = '#17313b';
 const CREAM = '#fffdf2';
 
 const tiers = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
-const frame = {
-  Common:    { body: '#5f7f9e', deep: '#3c5a78' },
-  Rare:      { body: '#2470d8', deep: '#154a96' },
-  Epic:      { body: '#7c3fd1', deep: '#55268f' },
-  Legendary: { body: '#e09a00', deep: '#9c6700' },
-  Mythic:    { body: '#e2482e', deep: '#9e2a18' },
+const suitFrame = {
+  L1: { body: '#43d7ff', deep: '#087b9f' }, Meme: { body: '#ff5f93', deep: '#a91f55' },
+  DeFi: { body: '#ffd166', deep: '#9b6810' }, AI: { body: '#b78cff', deep: '#6840a8' },
+  Gaming: { body: '#77e39b', deep: '#25864b' },
 };
 // Suit tints wash the art window so suit reads as colour + silhouette, not text.
 const suitTint = { L1: '#d8f3ff', Meme: '#ffe0e8', DeFi: '#fff0c9', AI: '#eadfff', Gaming: '#dcf5d8' };
@@ -61,7 +59,7 @@ function drawShape(ctx, shape, x, y, size, color, filled = true) {
 export function drawCard(ctx, card, x, y, width, height, selected = false, alpha = 1, telegraph = false) {
   const suit = SUITS.find(item => item.name === card.suit) || SUITS[0];
   const tierIndex = Math.max(0, tiers.indexOf(card.tier));
-  const skin = frame[card.tier] || frame.Common;
+  const skin = suitFrame[card.suit] || suitFrame.L1;
   const w = width, h = height;
   const pad = w * .07;
   const radius = w * .095;
@@ -149,7 +147,7 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   // Sunburst halo for high tiers — foil energy without a rarity word.
   const logoR = Math.min(aw, ah) * .37;
   if (tierIndex >= 3) {
-    ctx.strokeStyle = frame[card.tier].body; ctx.globalAlpha = .5;
+    ctx.strokeStyle = suit.color; ctx.globalAlpha = .5;
     ctx.lineWidth = Math.max(2, logoR * .05); ctx.lineCap = 'round';
     for (let i = 0; i < 12; i++) {
       const a = i * Math.PI / 6 + .26;
@@ -162,7 +160,7 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   }
   drawCoinMascot(ctx, card.ticker, cx, cy, logoR);
   // Large redundant suit badge: colour + silhouette remains legible at thumbnail size.
-  ctx.beginPath(); ctx.arc(ax + aw * .86, ay + ah * .16, Math.max(15, w * .11), 0, Math.PI * 2); ctx.fillStyle = suit.color; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, w * .018); ctx.stroke(); drawShape(ctx, suit.shape, ax + aw * .86, ay + ah * .16, Math.max(8, w * .065), '#102a3a');
+  ctx.beginPath(); ctx.arc(ax + aw * .86, ay + ah * .16, Math.max(19, w * .14), 0, Math.PI * 2); ctx.fillStyle = suit.color; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.5, w * .022); ctx.stroke(); drawShape(ctx, suit.shape, ax + aw * .86, ay + ah * .16, Math.max(11, w * .082), '#102a3a');
   // Mood badge: pump/dump arrow sticker on the mascot's lower-right edge, so
   // direction still reads without a face or a number.
   const moodR = Math.max(8, logoR * .3), moodX = cx + logoR * .78, moodY = cy + logoR * .78;
@@ -223,13 +221,13 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   rounded(ctx, sx, sy, sw, sh, sh * .34, CREAM, INK, Math.max(2, w * .015));
   const power = card.atk + (card.upgrade || 0) * 4;
   const up = (card.change || 0) >= 0;
-  text('POWER', sx + sw * .07, sy + sh * .26, Math.max(7, h * .034), '#7a8a90', 900, 'left');
-  text(`${power}`, sx + sw * .07, sy + sh * .68, Math.max(13, h * .082), INK, 1000, 'left', sw * .34);
+  text('POWER', sx + sw * .07, sy + sh * .24, Math.max(8, h * .038), '#61777b', 900, 'left');
+  text(`${power}`, sx + sw * .07, sy + sh * .70, Math.max(17, h * .095), INK, 1000, 'left', sw * .34);
   ctx.strokeStyle = '#d8e2da'; ctx.lineWidth = Math.max(1.2, w * .01);
   ctx.beginPath(); ctx.moveTo(cx, sy + sh * .16); ctx.lineTo(cx, sy + sh * .84); ctx.stroke();
   text('MOVE', sx + sw * .93, sy + sh * .26, Math.max(7, h * .034), '#7a8a90', 900, 'right');
   text(`${up ? '▲ +' : '▼ '}${Math.abs(card.change || 0).toFixed(0)}%`,
-    sx + sw * .93, sy + sh * .68, Math.max(11, h * .068), up ? '#149154' : '#cf3c42', 1000, 'right', sw * .42);
+    sx + sw * .93, sy + sh * .70, Math.max(14, h * .078), up ? '#087b43' : '#bc2932', 1000, 'right', sw * .42);
   // Tier dots: quiet rarity signal under the strip, no label.
   const dotR = Math.max(1.8, w * .016), dotGap = dotR * 3.1;
   for (let i = 0; i < 5; i++) {

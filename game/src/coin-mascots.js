@@ -50,6 +50,16 @@ const FICTIONAL_CAST = {
   CRGY:['corgi','#fbbf24','#fef3c7','cap'],VOLV:['viper','#16a34a','#dcfce7','bolt'],MARG:['magpie','#3b82f6','#dbeafe','gem'],COPR:['cougar','#b45309','#fef3c7','glasses'],SABL:['sable','#713f12','#fef3c7','scarf'],CNDL:['cat','#fbbf24','#fef3c7','candle'],BLCH:['binturong','#0f766e','#ccfbf1','crown'],TOKN:['toucan','#f97316','#ffedd5','bow'],PRCE:['pika','#facc15','#fef9c3','bolt'],SEAL:['seal','#38bdf8','#e0f2fe','drop'],PLOV:['plover','#ec4899','#fce7f3','star'],RBRN:['robin','#ef4444','#fee2e2','leaf']
 };
 
+// Original boss portraits, keyed by the portrait IDs in opponents.js.
+const BOSS_CAST = {
+  PAPER:['ghost','#b8c0c8','#f8fafc','bow'], BULL:['bull','#d97706','#fff3d6','scarf'],
+  STAR:['owl','#8b5cf6','#ede9fe','star'], WHALE:['whale','#0ea5e9','#e0f2fe','spout'],
+  VAULT:['robot','#64748b','#f1f5f9','shield'], GAVEL:['knight','#a16207','#fef3c7','glasses'],
+  ETF:['dragon','#7c8fa2','#edf4fb','shield'], MAKER:['wizard','#b45309','#fef3c7','gem'],
+  RAVEN:['fox','#334155','#e2e8f0','moon'], COBRA:['dog','#14b8a6','#ccfbf1','crown'],
+  MOOSE:['bull','#92400e','#fef3c7','horns'], FOX:['fox','#fb7185','#ffe4e6','scarf'],
+};
+
 function circ(ctx, x, y, r, fill, stroke = INK, lw = 0) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
@@ -476,7 +486,7 @@ function accessory(ctx, kind, cx, cy, r) {
 export const MASCOT_TICKERS = [...Object.keys(CAST), ...Object.keys(FICTIONAL_CAST)];
 
 export function drawCoinMascot(ctx, ticker, cx, cy, r) {
-  const [kind, body, accent, acc] = CAST[ticker] || FICTIONAL_CAST[ticker] || ['cat', '#94a3b8', '#e2e8f0', 'star'];
+  const [kind, body, accent, acc] = BOSS_CAST[ticker] || CAST[ticker] || FICTIONAL_CAST[ticker] || ['cat', '#94a3b8', '#e2e8f0', 'star'];
   ctx.save();
   ctx.lineJoin = 'round';
   const fallback=['bull','dog','frog','ghost','unicorn','wizard','robot','owl','fox','penguin','turtle','whale','dragon','astronaut','knight','ninja','hero','surfer','crab','ladybug','snail','chef','bunny','axolotl'];
