@@ -119,7 +119,7 @@ function action(type, value) {
 installInput(canvas,action);playButton.addEventListener('click',()=>state.screen==='title'?startRun():action('play'));muteButton.addEventListener('click',()=>action('mute'));restartButton.addEventListener('click',startRun);
 function resize(){const dpr=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(canvas.width/1280,0,0,canvas.height/720,0,0);}
 function background(){
-  const felt=ctx.createLinearGradient(0,0,0,720);felt.addColorStop(0,'#071321');felt.addColorStop(.5,'#0b2637');felt.addColorStop(1,'#063d49');ctx.fillStyle=felt;ctx.fillRect(0,0,1280,720);
+  const felt=ctx.createLinearGradient(0,0,0,720);felt.addColorStop(0,'#71c9ac');felt.addColorStop(.5,'#93dcc0');felt.addColorStop(1,'#63bd97');ctx.fillStyle=felt;ctx.fillRect(0,0,1280,720);
   ctx.globalAlpha=.18;ctx.strokeStyle='#2ec4b6';ctx.lineWidth=2;for(let y=110;y<720;y+=118){ctx.beginPath();ctx.moveTo(24,y);ctx.lineTo(1256,y);ctx.stroke();}ctx.globalAlpha=1;
   ctx.globalAlpha=.13;ctx.strokeStyle='#8bd3c7';for(let x=80;x<1280;x+=180){ctx.beginPath();ctx.moveTo(x,80);ctx.lineTo(x+80,720);ctx.stroke();}ctx.globalAlpha=1;
 }
@@ -127,11 +127,11 @@ function cardRow(cards,y,w,h,selectedIndex=-1,telegraphIndex=-1,startX=null,gapO
 function render(){resize();ctx.save();const shake=state.shake,now=performance.now();ctx.translate(Math.sin(now*.043)*shake,Math.sin(now*.057)*shake*.6);background();if(state.screen==='title'){drawTitle(ctx,1280,720);playButton.style.display='block';restartButton.style.display='none';}
 else if(state.screen==='champion'||state.screen==='loss'){drawEnd(ctx,1280,720,state,state.screen==='champion');restartButton.style.display='block';playButton.style.display='none';}
 else if(state.screen==='pack'){
-  panel(ctx,56,32,1168,96,'#102b3d','#56d7c8');ctx.textAlign='center';text(ctx,'FIRST FIVE  •  PICK A COIN FOR YOUR DECK',640,72,28,'#f6d365',1000);text(ctx,'120 COINS  •  12 BRACKET BOSSES  •  18 MARKET SHOCKS',640,104,16,'#9eddd4',800);
-  chevronPanel(ctx,48,152,1184,400,'#0f3346','#164f5c');drawPouch(ctx,186,352,198,280,-.09);cardRow(state.pack,218,188,250,state.selected,-1,300,7);ctx.textAlign='left';text(ctx,'COLLECTION',72,580,14,'#9eddd4',1000);text(ctx,'120',72,610,30,'#f6d365',1000);text(ctx,'12',138,610,30,'#f6d365',1000);text(ctx,'18',204,610,30,'#f6d365',1000);text(ctx,'CARDS',72,630,11,'#9eddd4',800);text(ctx,'BOSSES',138,630,11,'#9eddd4',800);text(ctx,'SHOCKS',204,630,11,'#9eddd4',800);
-  ctx.textAlign='center';text(ctx,'SELECT A CARD  •  SPACE OR START BATTLE',640,592,19,'#d5f6ef',1000);text(ctx,'Leverage magnifies every pump and every rug pull.',640,622,16,'#9eddd4',800);playButton.textContent='Start Battle';playButton.style.display='block';restartButton.style.display='none';}
-else if(state.screen==='draft'){panel(ctx,48,24,1184,104,'#102b3d','#56d7c8');ctx.textAlign='center';text(ctx,`STAGE CLEARED  •  $${state.capital} CAPITAL`,640,66,26,'#f6d365',1000);text(ctx,'Choose one market offer to swap into your hand of 5',640,100,16,'#9eddd4',800);chevronPanel(ctx,75,144,1130,372,'#0f3346','#164f5c');cardRow(state.pack,178,210,294,-1,-1,297,28);text(ctx,'Click an offer to swap  •  H heal $12  •  U upgrade $10  •  S sell selected $8',640,550,16,'#d5f6ef',900);text(ctx,'Space takes the first offer and returns to the market',640,582,15,'#9eddd4',800);playButton.style.display='block';playButton.textContent='Take First Card';}
-else if(state.screen==='pause'){text(ctx,'PAUSED',510,320,52,'#ffd166');text(ctx,'Press P to return',540,370,20);}
+  panel(ctx,56,32,1168,96,'#fffdf5','#17313b');ctx.textAlign='center';text(ctx,'FIRST FIVE  •  PICK A COIN FOR YOUR DECK',640,72,28,'#92400e',1000);text(ctx,'120 COINS  •  12 BRACKET BOSSES  •  18 MARKET SHOCKS',640,104,16,'#1d5c4d',800);
+  chevronPanel(ctx,48,152,1184,400,'#9fdcc0','#7fc7a8');drawPouch(ctx,186,352,198,280,-.09);cardRow(state.pack,218,188,250,state.selected,-1,300,7);ctx.textAlign='left';text(ctx,'COLLECTION',72,580,14,'#1d5c4d',1000);text(ctx,'120',72,610,30,'#92400e',1000);text(ctx,'12',138,610,30,'#92400e',1000);text(ctx,'18',204,610,30,'#92400e',1000);text(ctx,'CARDS',72,630,11,'#1d5c4d',800);text(ctx,'BOSSES',138,630,11,'#1d5c4d',800);text(ctx,'SHOCKS',204,630,11,'#1d5c4d',800);
+  ctx.textAlign='center';text(ctx,'SELECT A CARD  •  SPACE OR START BATTLE',640,592,19,'#173b35',1000);text(ctx,'Leverage magnifies every pump and every rug pull.',640,622,16,'#1d5c4d',800);playButton.textContent='Start Battle';playButton.style.display='block';restartButton.style.display='none';}
+else if(state.screen==='draft'){panel(ctx,48,24,1184,104,'#fffdf5','#17313b');ctx.textAlign='center';text(ctx,`STAGE CLEARED  •  $${state.capital} CAPITAL`,640,66,26,'#92400e',1000);text(ctx,'Choose one market offer to swap into your hand of 5',640,100,16,'#1d5c4d',800);chevronPanel(ctx,75,144,1130,372,'#9fdcc0','#7fc7a8');cardRow(state.pack,178,210,294,-1,-1,297,28);text(ctx,'Click an offer to swap  •  H heal $12  •  U upgrade $10  •  S sell selected $8',640,550,16,'#173b35',900);text(ctx,'Space takes the first offer and returns to the market',640,582,15,'#1d5c4d',800);playButton.style.display='block';playButton.textContent='Take First Card';}
+else if(state.screen==='pause'){text(ctx,'PAUSED',510,320,52,'#b45309');text(ctx,'Press P to return',540,370,20);}
 else {playButton.style.display='none';restartButton.style.display='none';drawBattle();}
 for(const p of state.particles){ctx.globalAlpha=p.life/34;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5);}ctx.globalAlpha=1;ctx.restore();updateJuice(state);if(new URLSearchParams(location.search).has('shot'))window.__shotReady=true;requestAnimationFrame(render);}
 // Tilted foil pouch on the chevron stage: crimped seals, gold band, coin emblem.
@@ -170,23 +170,23 @@ function drawPouch(ctx,cx,cy,w,h,angle){
   ctx.restore();
 }
 function drawBattle(){
-  ctx.textAlign='left'; const boss=state.boss; panel(ctx,18,10,1244,88,'#102b3d','#56d7c8');
-  text(ctx,boss.name,42,38,23,'#f4fbff',1000); text(ctx,`BOSS ${state.bossHp}/${boss.hp}`,42,72,16,'#b8dbe0',900); bar(ctx,190,49,250,18,state.bossHp,boss.hp,'#f05d66');
+  ctx.textAlign='left'; const boss=state.boss; panel(ctx,18,10,1244,88,'#fffdf5','#17313b');
+  text(ctx,boss.name,42,38,23,'#173b35',1000); text(ctx,`BOSS ${state.bossHp}/${boss.hp}`,42,72,16,'#1d5c4d',900); bar(ctx,190,49,250,18,state.bossHp,boss.hp,'#f05d66');
   drawCoinMascot(ctx, state.enemyHand[0]?.ticker || 'BTC', 500, 52, 33);
-  text(ctx,`YOU ${state.hp}/${state.maxHp} HP`,930,38,22,'#7ff0b2',1000); bar(ctx,930,50,270,18,state.hp,state.maxHp,'#35d58a'); text(ctx,`CAPITAL $${state.capital}`,930,82,16,'#ffd166',900);
-  text(ctx,`BRACKET ${state.stage+1}/12`,560,38,19,'#f4fbff',1000); text(ctx,'● '.repeat(Math.min(12,state.stage+1)),560,74,14,'#f4c95d',900);
-  chevronPanel(ctx,28,106,1224,224,'#0f3346','#164f5c');
+  text(ctx,`YOU ${state.hp}/${state.maxHp} HP`,930,38,22,'#15803d',1000); bar(ctx,930,50,270,18,state.hp,state.maxHp,'#35d58a'); text(ctx,`CAPITAL $${state.capital}`,930,82,16,'#b45309',900);
+  text(ctx,`BRACKET ${state.stage+1}/12`,560,38,19,'#173b35',1000); text(ctx,'● '.repeat(Math.min(12,state.stage+1)),560,74,14,'#f4c95d',900);
+  chevronPanel(ctx,28,106,1224,224,'#9fdcc0','#7fc7a8');
   const foeIndex=state.enemyIndex%Math.max(1,state.enemyHand.length), foe=state.enemyHand[foeIndex]||state.enemyHand[0];
-  ctx.textAlign='left'; text(ctx,'OPPONENT HAND',52,139,16,'#8ce7df',1000); text(ctx,'NEXT INTENT',1040,139,15,'#8ce7df',900);
-  ctx.textAlign='right'; text(ctx,`${state.enemyIntent||boss.intent}  •  ${foe?.ticker||'—'}`,1218,168,22,'#ff9b9b',1000); ctx.textAlign='left';
+  ctx.textAlign='left'; text(ctx,'OPPONENT HAND',52,139,16,'#14532d',1000); text(ctx,'NEXT INTENT',1040,139,15,'#14532d',900);
+  ctx.textAlign='right'; text(ctx,`${state.enemyIntent||boss.intent}  •  ${foe?.ticker||'—'}`,1218,168,22,'#b91c1c',1000); ctx.textAlign='left';
   cardRow(state.enemyHand,150,124,174,-1,foeIndex,294,18);
   const label=state.shock?`MARKET SHOCK • ${state.shock.toUpperCase()}`:state.banner?`MARKET MOVE • ${state.banner.toUpperCase()}`:'MARKET CALM • READ THE CANDLE';
-  ctx.textAlign='center'; ctx.fillStyle=state.shock?'#f06b72':'#ffd166'; ctx.font='1000 15px system-ui'; ctx.fillText(label,640,139);
-  ctx.textAlign='left'; text(ctx,'SUIT COUNTER CYCLE',40,340,13,'#9bd8d3',1000); SUITS.forEach((s,i)=>{const x=238+i*148;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(x,334,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#082033';ctx.font='1000 14px system-ui';ctx.fillText(s.shape,x-7,340);text(ctx,`${s.name} → ${s.beats}`,x+22,340,13,'#d4f4ef',900);});
-  const opts=[['Q  LONG','#27c77a'],['W  SHORT','#f06b72'],['E  HOLD','#ffd166'],[state.leverage?'L  3× ARMED':'L  3× LEVERAGE','#b892ff']];
-  opts.forEach((o,i)=>{const x=28+i*310,active=i===3?state.leverage:state.stance===['LONG','SHORT','HOLD'][i];ctx.fillStyle=active?o[1]:'#14394b';ctx.beginPath();ctx.roundRect(x,356,286,35,17);ctx.fill();ctx.strokeStyle='#68d7cc';ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';text(ctx,o[0],x+143,380,15,active?'#081a28':'#e9ffff',1000);});
-  ctx.textAlign='left'; text(ctx,state.intentNote||'Counter the telegraphed intent for bonus damage or reduced incoming hit.',44,416,15,'#b7e3df',900);
-  chevronPanel(ctx,28,432,1224,280,'#102b3d','#164f5c'); cardRow(state.hand,446,186,240,state.selected,-1,136,18); ctx.textAlign='center'; text(ctx,'YOUR HAND OF 5  •  SELECT, SET STANCE, THEN TRADE',640,704,14,'#b7e3df',1000); ctx.textAlign='left';
+  ctx.textAlign='center'; ctx.fillStyle=state.shock?'#f06b72':'#b45309'; ctx.font='1000 15px system-ui'; ctx.fillText(label,640,139);
+  ctx.textAlign='left'; text(ctx,'SUIT COUNTER CYCLE',40,340,13,'#14532d',1000); SUITS.forEach((s,i)=>{const x=238+i*148;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(x,334,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#082033';ctx.font='1000 14px system-ui';ctx.fillText(s.shape,x-7,340);text(ctx,`${s.name} → ${s.beats}`,x+22,340,13,'#173b35',900);});
+  const opts=[['Q  LONG','#27c77a'],['W  SHORT','#f06b72'],['E  HOLD','#b45309'],[state.leverage?'L  3× ARMED':'L  3× LEVERAGE','#b892ff']];
+  opts.forEach((o,i)=>{const x=28+i*310,active=i===3?state.leverage:state.stance===['LONG','SHORT','HOLD'][i];ctx.fillStyle=active?o[1]:'#fffdf5';ctx.beginPath();ctx.roundRect(x,356,286,35,17);ctx.fill();ctx.strokeStyle='#17313b';ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';text(ctx,o[0],x+143,380,15,active?'#081a28':'#173b35',1000);});
+  ctx.textAlign='left'; text(ctx,state.intentNote||'Counter the telegraphed intent for bonus damage or reduced incoming hit.',44,416,15,'#173b35',900);
+  chevronPanel(ctx,28,432,1224,280,'#fffdf5','#7fc7a8'); cardRow(state.hand,446,186,240,state.selected,-1,136,18); ctx.textAlign='center'; text(ctx,'YOUR HAND OF 5  •  SELECT, SET STANCE, THEN TRADE',640,704,14,'#173b35',1000); ctx.textAlign='left';
   if(state.floatDamage){panel(ctx,510,246,260,58,'#ffe6a9','#e6ad36');ctx.textAlign='center';text(ctx,`IMPACT  −${state.floatDamage}`,640,281,25,'#9f3542',1000);ctx.textAlign='left';state.floatDamage=0;}
 }
 window.__pump={state,validate:()=>({...validateCatalogue(),bosses:BOSSES.length,events:SHOCKS.length}),playTurn:(cardIndex,stance)=>{state.selected=cardIndex;state.stance=stance;action('play');return state;},forceWin:()=>{state.stage=11;state.boss=BOSSES[11];state.bossHp=1;state.capital=999;state.stats.cleared=11;action('play');return state;},forceLoss:()=>{state.hp=1;state.capital=999;state.hand[0].change=-30;state.selected=0;state.stance='LONG';state.leverage=true;action('play');return state;},startRun,startBattle};
