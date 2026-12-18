@@ -1,0 +1,15 @@
+:root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #071321; color: #f5f7fa; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; overflow: hidden; background: #071321; }
+body { overscroll-behavior: none; }
+#shell { width: 100vw; height: 100dvh; min-height: 520px; position: relative; }
+#game { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+#controls { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 2; }
+button { border: 2px solid #678095; border-radius: 999px; background: #14283a; color: #f8fafc; font: 800 14px/1 system-ui,sans-serif; padding: 12px 18px; cursor: pointer; touch-action: manipulation; transition: background-color .15s ease, transform .15s ease, border-color .15s ease; }
+button:hover { background: #203e54; border-color: #a9d4e9; transform: translateY(-2px); }
+button:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+#play { display: none; background: #a9ec62; color: #10220e; border-color: #e2ff9c; }
+#restart { display: none; }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 650px) { #controls { right: max(6px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); gap: 4px; } button { padding: 9px 11px; font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
