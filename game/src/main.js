@@ -18,11 +18,18 @@ const playButton=document.querySelector('#play'),muteButton=document.querySelect
 let seed=Number(new URLSearchParams(location.search).get('seed'))||17;
 function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 function instance(c){return {...c,price:c.price,spark:[0,0,0,0,0,0,0,0],change:0,upgrade:0,shieldUsed:false};}
-function newState(){const rng=random;return{rng,screen:'title',stage:0,turn:0,hand:[],enemyHand:[],pack:[],selected:0,stance:'LONG',leverage:false,hp:100,maxHp:100,bossHp:72,capital:25,boss:BOSSES[0],enemyIndex:0,shock:'',banner:'',lastDamage:0,floatDamage:0,stats:{cleared:0,biggestPump:0,liquidations:0},shake:0,particles:[],flash:'',paused:false};}
+function newState(){const rng=random;return{rng,screen:'title',stage:0,turn:0,hand:[],enemyHand:[],pack:[],selected:0,hover:-1,stance:'LONG',leverage:false,hp:100,maxHp:100,bossHp:72,capital:25,boss:BOSSES[0],enemyIndex:0,shock:'',banner:'',lastDamage:0,floatDamage:0,stats:{cleared:0,biggestPump:0,liquidations:0},shake:0,particles:[],flash:'',paused:false};}
 const state=newState(),audio=createAudio();
 function startRun(){Object.assign(state,newState());state.screen='pack';state.pack=makePack(state,5);state.banner='YOUR FIRST FIVE';playButton.style.display='none';status.textContent='Opening pack. Click a card to add it to your deck.';audio.play('deal');}
 function startBattle(){state.hand=state.pack.splice(0,5);state.enemyHand=makePack(state,5);state.boss=BOSSES[state.stage];state.bossHp=state.boss.hp;state.screen='battle';state.turn=0;state.enemyIndex=0;state.banner='';state.shock='';}
 function action(type, value) {
+  if (type === 'hover') {
+    if (state.screen === 'pack') state.hover = value.y >= 183 && value.y <= 470 ? Math.max(0, Math.min(4, Math.floor((value.x - 76) / 229))) : -1;
+    else if (state.screen === 'draft') state.hover = value.y >= 174 && value.y <= 493 ? Math.max(0, Math.min(2, Math.floor((value.x - 282) / 260))) : -1;
+    else if (state.screen === 'battle' && value.y >= 478) state.hover = Math.max(0, Math.min(4, Math.floor((value.x - 102) / 218)));
+    else state.hover = -1;
+    return;
+  }
   if (type === 'mute') {
     const muted = audio.toggle();
     muteButton.textContent = muted ? 'Sound Off' : 'Sound On';
@@ -50,7 +57,7 @@ function action(type, value) {
     if (state.screen === 'pack') return startBattle();
     if (state.screen === 'draft') {
       takePackCard(state, 0);
-      return startBattle();
+      return;
     }
     if (state.screen !== 'battle') return;
 
@@ -76,34 +83,25 @@ function action(type, value) {
   const { x, y } = value;
   if (state.screen === 'title') return startRun();
   if (state.screen === 'pack') {
-    if (y > 280) {
-      const index = Math.max(0, Math.min(4, Math.floor((x - 125) / 205)));
-      if (state.pack[index]) state.selected = index;
-      if (x > 1110 && y > 630) startBattle();
-    }
+    if (y >= 183 && y <= 470) { const index = Math.max(0, Math.min(4, Math.floor((x - 76) / 229))); if (state.pack[index]) state.selected = index; }
     return;
   }
   if (state.screen === 'draft') {
-    if (y > 400) {
-      const index = Math.min(2, Math.max(0, Math.floor((x - 180) / 320)));
-      takePackCard(state, index);
-      startBattle();
-    }
+    if (y >= 174 && y <= 493) { const index = Math.min(2, Math.max(0, Math.floor((x - 282) / 260))); takePackCard(state, index); }
     return;
   }
   if (state.screen === 'battle') {
-    if (y > 480) {
-      state.selected = Math.max(0, Math.min(4, Math.floor((x - 35) / 242)));
+    if (y >= 478) {
+      state.selected = Math.max(0, Math.min(4, Math.floor((x - 102) / 218)));
       return;
     }
-    if (y > 410) {
-      if (x < 350) state.stance = 'LONG';
-      else if (x < 670) state.stance = 'SHORT';
-      else if (x < 940) state.stance = 'HOLD';
+    if (y >= 428 && y <= 459) {
+      if (x < 314) state.stance = 'LONG';
+      else if (x < 624) state.stance = 'SHORT';
+      else if (x < 934) state.stance = 'HOLD';
       else state.leverage = !state.leverage;
       return;
     }
-    if (x > 1050 && y < 320) action('play');
     return;
   }
   if (state.screen === 'champion' || state.screen === 'loss') return startRun();
@@ -115,43 +113,41 @@ function action(type, value) {
 installInput(canvas,action);playButton.addEventListener('click',()=>state.screen==='title'?startRun():action('play'));muteButton.addEventListener('click',()=>action('mute'));restartButton.addEventListener('click',startRun);
 function resize(){const dpr=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(canvas.width/1280,0,0,canvas.height/720,0,0);}
 function background(){
-  ctx.fillStyle='#071321';ctx.fillRect(0,0,1280,720);
-  const spot=ctx.createRadialGradient(640,320,25,640,340,760);spot.addColorStop(0,'rgba(49,102,127,.32)');spot.addColorStop(1,'rgba(3,9,17,.15)');ctx.fillStyle=spot;ctx.fillRect(0,0,1280,720);
-  ctx.strokeStyle='rgba(34,68,87,.34)';ctx.lineWidth=1;for(let x=0;x<1280;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,720);ctx.stroke();}for(let y=0;y<720;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1280,y);ctx.stroke();}
-  ctx.save();ctx.globalAlpha=.055;ctx.strokeStyle='#79d8ee';ctx.lineWidth=18;ctx.beginPath();ctx.arc(640,355,275,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(640,355,235,0,Math.PI*2);ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='1000 190px system-ui';ctx.fillStyle='#79d8ee';ctx.fillText('₿',640,355);ctx.restore();
+  const felt=ctx.createLinearGradient(0,0,0,720);felt.addColorStop(0,'#b8eee1');felt.addColorStop(.5,'#83d3bd');felt.addColorStop(1,'#55b395');ctx.fillStyle=felt;ctx.fillRect(0,0,1280,720);
+  ctx.globalAlpha=.11;ctx.strokeStyle='#effff4';ctx.lineWidth=2;for(let y=130;y<720;y+=145){ctx.beginPath();ctx.moveTo(24,y);ctx.lineTo(1256,y);ctx.stroke();}ctx.globalAlpha=1;
 }
-function cardRow(cards,y,w=205,h=142,selectedIndex=-1,telegraphIndex=-1){const gap=(1190-cards.length*w)/(cards.length-1||1);cards.forEach((c,i)=>drawCard(ctx,c,45+i*(w+gap),y,w,h,selectedIndex===i,1,telegraphIndex===i));}
-function render(){resize();ctx.save();const shake=state.shake;ctx.translate((random()-.5)*shake,(random()-.5)*shake);background();if(state.screen==='title'){drawTitle(ctx,1280,720);cardRow(COINS.slice(0,5),390,180,150);playButton.style.display='block';restartButton.style.display='none';}
+function cardRow(cards,y,w,h,selectedIndex=-1,telegraphIndex=-1,startX=null,gapOverride=null){const gap=gapOverride??(1190-cards.length*w)/(cards.length-1||1),left=startX??(1280-(cards.length*w+(cards.length-1)*gap))/2;cards.forEach((c,i)=>{const px=left+i*(w+gap);if(state.hover===i){ctx.save();ctx.translate(px+w/2,y+h/2-6);ctx.rotate(i%2?.012:-.012);drawCard(ctx,c,-w/2,-h/2,w,h,selectedIndex===i,1,telegraphIndex===i);ctx.restore();}else drawCard(ctx,c,px,y,w,h,selectedIndex===i,1,telegraphIndex===i);});}
+function render(){resize();ctx.save();const shake=state.shake,now=performance.now();ctx.translate(Math.sin(now*.043)*shake,Math.sin(now*.057)*shake*.6);background();if(state.screen==='title'){drawTitle(ctx,1280,720);playButton.style.display='block';restartButton.style.display='none';}
 else if(state.screen==='champion'||state.screen==='loss'){drawEnd(ctx,1280,720,state,state.screen==='champion');restartButton.style.display='block';playButton.style.display='none';}
 else if(state.screen==='pack'){
-  const grad=ctx.createRadialGradient(640,390,20,640,390,520);grad.addColorStop(0,'rgba(62,124,152,.22)');grad.addColorStop(1,'rgba(5,13,22,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,1280,720);
-  text(ctx,'PUMP OR PERISH',640,74,66,'#f7fbff',1000);text(ctx,'60 / 8 / 12  •  60 COINS  •  8 BOSSES  •  12 SHOCKS',640,116,20,'#9dec69',900);text(ctx,'YOUR FIRST FIVE • PICK A COIN FOR YOUR DECK',640,150,17,'#d9e4eb',800);
-  ctx.save();ctx.translate(640,398);ctx.rotate(-.06);const wrap=ctx.createLinearGradient(-360,-180,360,180);wrap.addColorStop(0,'#294e69');wrap.addColorStop(.45,'#9d6b30');wrap.addColorStop(.7,'#3a5268');wrap.addColorStop(1,'#182c40');ctx.fillStyle=wrap;ctx.strokeStyle='#e9c36b';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-355,-158,710,316,28);ctx.fill();ctx.stroke();ctx.globalAlpha=.23;ctx.strokeStyle='#fff0b8';ctx.lineWidth=2;for(let k=-340;k<360;k+=18){ctx.beginPath();ctx.moveTo(k,-150);ctx.lineTo(k+210,150);ctx.stroke();}ctx.restore();
-  const startX=132,cardW=192,cardH=282,gap=17;state.pack.forEach((c,i)=>{const px=startX+i*(cardW+gap),angle=(i-2)*.055;ctx.save();ctx.translate(px+cardW/2,370+(Math.abs(i-2)*5));ctx.rotate(angle);drawCard(ctx,c,-cardW/2,-cardH/2,cardW,cardH,state.selected===i);ctx.restore();});
-  ctx.save();ctx.textAlign='center';text(ctx,'CLICK A CARD - SPACE TO ENTER THE MARKET',640,574,18,'#a9ec62',900);text(ctx,'LEVERAGE  •  RUG PULLS  •  PACK OPENINGS',640,612,16,'#c4d3de',800);ctx.restore();playButton.textContent='Start Battle';playButton.style.display='block';restartButton.style.display='none';}
-else if(state.screen==='draft'){text(ctx,`STAGE CLEARED  •  $${state.capital} CAPITAL`,44,75,28,'#ffd166');text(ctx,'Choose a pack card to swap into your 5',44,112,18);cardRow(state.pack,250,260,190);text(ctx,'CLICK OFFER TO SWAP   •   H HEAL $12   •   U UPGRADE $10   •   S SELL SELECTED $8',40,530,15,'#b9c9d5');text(ctx,'Press Space to take first card and continue',440,600,20,'#9dec69');playButton.style.display='block';playButton.textContent='Take First Card';}
+  panel(ctx,56,28,1168,105,'#f7fff8','#469d7e');ctx.textAlign='center';text(ctx,'FIRST FIVE  •  PICK A COIN FOR YOUR DECK',640,69,28,'#1c5948',1000);text(ctx,'60 COINS  •  5 TIERS  •  A NEW MARKET RUN',640,105,16,'#477264',800);
+  panel(ctx,48,151,1184,365,'#4bb494','#258a70');cardRow(state.pack,183,205,287,state.selected,-1,76,24);
+  ctx.textAlign='center';text(ctx,'SELECT A CARD  •  SPACE OR START BATTLE',640,557,19,'#154d3f',950);text(ctx,'Leverage magnifies every pump and every rug pull.',640,589,16,'#285f4e',800);playButton.textContent='Start Battle';playButton.style.display='block';restartButton.style.display='none';}
+else if(state.screen==='draft'){panel(ctx,48,28,1184,104,'#f7fff8','#469d7e');ctx.textAlign='center';text(ctx,`STAGE CLEARED  •  $${state.capital} CAPITAL`,640,70,26,'#1c5948',1000);text(ctx,'Choose one market offer to swap into your hand of 5',640,105,16,'#477264',800);panel(ctx,75,150,1130,366,'#4bb494','#258a70');cardRow(state.pack,174,228,319,-1,-1,282,32);text(ctx,'Click an offer to swap  •  H heal $12  •  U upgrade $10  •  S sell selected $8',640,550,16,'#154d3f',900);text(ctx,'Space takes the first offer and returns to the market',640,582,15,'#285f4e',800);playButton.style.display='block';playButton.textContent='Take First Card';}
 else if(state.screen==='pause'){text(ctx,'PAUSED',510,320,52,'#ffd166');text(ctx,'Press P to return',540,370,20);}
 else {playButton.style.display='none';restartButton.style.display='none';drawBattle();}
 for(const p of state.particles){ctx.globalAlpha=p.life/34;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5);}ctx.globalAlpha=1;ctx.restore();updateJuice(state);if(new URLSearchParams(location.search).has('shot'))window.__shotReady=true;requestAnimationFrame(render);}
+function panel(ctx,x,y,w,h,fill='#f8fff8',stroke='#469d7e'){ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,w,h,16);ctx.fill();ctx.stroke();}
 function drawBattle(){
-  const boss=state.boss;ctx.fillStyle='rgba(10,26,39,.88)';ctx.beginPath();ctx.roundRect(16,10,1248,92,16);ctx.fill();ctx.strokeStyle='rgba(95,137,160,.5)';ctx.stroke();
-  ctx.fillStyle='#182b3a';ctx.beginPath();ctx.arc(45,41,25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffd166';ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffd166';ctx.font='900 10px system-ui';ctx.fillText(boss.portrait,45,41);ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  text(ctx,boss.name,80,35,21,'#ffd166');text(ctx,`BOSS HP ${state.bossHp}/${boss.hp}`,80,68,16);bar(ctx,225,44,245,18,state.bossHp,boss.hp,'#ff6472');
-  text(ctx,`YOU  ${state.hp}/${state.maxHp} HP`,970,35,20,'#8be28b');bar(ctx,970,45,270,17,state.hp,state.maxHp,'#83df69');text(ctx,`CAPITAL  $${state.capital}`,970,82,17,'#ffd166');
-  text(ctx,`BRACKET  ${state.stage+1}/8`,535,29,16,'#fff');BOSSES.forEach((b,i)=>{ctx.fillStyle=i<state.stage?'#556d63':i===state.stage?'#ffd166':'#314555';ctx.beginPath();ctx.arc(555+i*24,56,7,0,Math.PI*2);ctx.fill();});
-  if(state.shock)text(ctx,state.shock.toUpperCase()+'!',470,125,24,'#ff6472',950);else if(state.banner)text(ctx,state.banner,470,125,23,'#ffd166',950);
-  const foeIndex=state.enemyIndex%state.enemyHand.length;const foe=state.enemyHand[foeIndex]||state.enemyHand[0];
-  text(ctx,`TELEGRAPH  ${foe?.ticker||'—'}  /  ${state.enemyIntent||boss.intent}`,470,148,17,'#f7fbff');cardRow(state.enemyHand,157,220,150,-1,foeIndex);
-  drawChart(ctx,430,315,420,136,state.hand[state.selected]||COINS[0],state.turn);
-  text(ctx,'LONG: green pumps hit harder  •  SHORT: red dumps hit harder',640,470,15,'#c7d5df');
-  const opts=[['Q  LONG','#74df83'],['W  SHORT','#ff7b80'],['E  HOLD / STAKE','#ffd166'],[state.leverage?'L  3x ARMED':'L  3x LEVERAGE','#d39bff']];
-  opts.forEach((o,i)=>{const x=28+i*310,active=i===3?state.leverage:state.stance===['LONG','SHORT','HOLD'][i];ctx.fillStyle=active?'#284b45':'#14283a';ctx.strokeStyle=active?o[1]:'#435b6d';ctx.lineWidth=active?2:1;ctx.beginPath();ctx.roundRect(x,480,286,32,9);ctx.fill();ctx.stroke();text(ctx,o[0],x+12,502,15,o[1]);});
-  cardRow(state.hand,518,220,148,state.selected,-1);text(ctx,'CLICK COIN  •  SPACE TO TRADE',30,704,15,'#d0dce5');
-  if(state.floatDamage){text(ctx,`−${state.floatDamage}`,640,300,32,'#fff',1000);state.floatDamage=0;}
+  ctx.textAlign='left';const boss=state.boss;panel(ctx,18,10,1244,82,'#f8fff8','#469d7e');
+  text(ctx,boss.name,40,37,21,'#275b49',1000);text(ctx,`BOSS  ${state.bossHp}/${boss.hp}`,40,70,15,'#526d61',900);bar(ctx,202,37,206,18,state.bossHp,boss.hp,'#dc5b54');
+  text(ctx,`YOU  ${state.hp}/${state.maxHp} HP`,956,37,19,'#16834d',1000);bar(ctx,956,48,250,16,state.hp,state.maxHp,'#36ad69');text(ctx,`CAPITAL  $${state.capital}`,956,79,15,'#94640c',900);
+  text(ctx,`BRACKET ${state.stage+1}/8`,540,37,17,'#275b49',950);BOSSES.forEach((b,i)=>{ctx.fillStyle=i<state.stage?'#16834d':i===state.stage?'#e5a925':'#bed1c8';ctx.beginPath();ctx.arc(563+i*22,66,6,0,Math.PI*2);ctx.fill();});
+  const foeIndex=state.enemyIndex%state.enemyHand.length,foe=state.enemyHand[foeIndex]||state.enemyHand[0];
+  panel(ctx,28,105,1224,220,'#4bb494','#258a70');
+  if(state.shock||state.banner){ctx.fillStyle=state.shock?'#b64342':'#94640c';ctx.font='1000 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${state.shock ? 'MARKET SHOCK' : 'MARKET MOVE'}  •  ${(state.shock||state.banner).toUpperCase()}${state.shock?'  •  AFFECTED CARDS':' '}`,640,121);ctx.textAlign='left';}
+  ctx.textAlign='center';text(ctx,`OPPONENT HAND  •  TELEGRAPH ${foe?.ticker||'—'} / ${state.enemyIntent||boss.intent}`,640,143,16,'#164f3f',950);cardRow(state.enemyHand,150,132,170,-1,foeIndex,278,16);
+  panel(ctx,260,330,760,92,'#f8fff8','#469d7e');drawChart(ctx,425,339,430,59,state.hand[state.selected]||COINS[0],state.turn);
+  ctx.textAlign='center';text(ctx,`Stage ${state.stage+1}: ${boss.name}  •  Long beats pumps  •  Short beats dumps`,640,415,14,'#285f4e',900);
+  const opts=[['Q  LONG','#16834d'],['W  SHORT','#c83f46'],['E  HOLD / STAKE','#94640c'],[state.leverage?'L  3× ARMED':'L  3× LEVERAGE','#7549ad']];
+  opts.forEach((o,i)=>{const x=28+i*310,active=i===3?state.leverage:state.stance===['LONG','SHORT','HOLD'][i];ctx.fillStyle=active?'#f0fff1':'#f8fff8';ctx.strokeStyle=active?o[1]:'#9dbdb0';ctx.lineWidth=active?3:1.5;ctx.beginPath();ctx.roundRect(x,428,286,31,10);ctx.fill();ctx.stroke();ctx.textAlign='center';text(ctx,o[0],x+143,448,15,o[1],1000);ctx.textAlign='left';});
+  panel(ctx,28,466,1224,246,'#4bb494','#258a70');cardRow(state.hand,474,186,208,state.selected,state.shock?2:-1,112,28);ctx.textAlign='center';text(ctx,'YOUR HAND OF 5  •  SELECT A COIN, SET YOUR STANCE, THEN TRADE',640,704,14,'#154d3f',950);ctx.textAlign='left';
+  if(state.floatDamage){panel(ctx,520,285,240,54,'#fff8e9','#d99b17');text(ctx,`DAMAGE  −${state.floatDamage}`,640,319,24,'#a43c39',1000);state.floatDamage=0;}
 }
 
 window.__pump={state,validate:()=>({...validateCatalogue(),bosses:BOSSES.length,events:SHOCKS.length}),playTurn:(cardIndex,stance)=>{state.selected=cardIndex;state.stance=stance;action('play');return state;},startRun,startBattle};
-function stageShot(){const shot=new URLSearchParams(location.search).get('shot');if(!shot)return;if(shot==='pack'){state.screen='pack';state.pack=makePack(state,5);state.pack[4].tier='Mythic';}
+function stageShot(){const shot=new URLSearchParams(location.search).get('shot');if(!shot)return;if(shot==='cover'){state.screen='title';}
+else if(shot==='pack'){state.screen='pack';state.pack=makePack(state,5);state.pack[4].tier='Mythic';}
 else if(shot==='champion'){state.screen='champion';state.stats.cleared=8;state.stage=8;state.hp=0;state.capital=93;state.stats.biggestPump=24;}
 else {state.screen='battle';state.stage=shot==='shock'?6:3;state.boss=BOSSES[state.stage];state.bossHp=shot==='shock'?81:61;state.hp=shot==='shock'?58:76;state.capital=shot==='shock'?71:46;state.hand=makePack(state,5);state.enemyHand=makePack(state,5);state.selected=2;state.turn=shot==='shock'?6:3;
   const moves=shot==='shock'?[-8,12,-34,6,17]:[9,-12,34,-7,16];state.hand.forEach((card,i)=>{card.change=moves[i];card.spark=[moves[i]*-.15,moves[i]*.2,moves[i]*.38,moves[i]*.55,moves[i]*.72,moves[i]*.86,moves[i]*.94,moves[i]];});

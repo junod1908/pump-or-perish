@@ -1,124 +1,148 @@
 import { SUITS } from './coins.js';
 
-const rarityColors = { Common: '#a7b4c0', Rare: '#58d6ff', Epic: '#bd91ff', Legendary: '#ffd166', Mythic: '#ff8b3d' };
-const rarityRank = { Common: 0, Rare: 1, Epic: 2, Legendary: 3, Mythic: 4 };
+const rarity = {
+  Common: { color: '#8795a3', dark: '#465563', icon: '●' },
+  Rare: { color: '#347bd1', dark: '#174c91', icon: '◆' },
+  Epic: { color: '#8851c7', dark: '#542c88', icon: '✦' },
+  Legendary: { color: '#d99b17', dark: '#926009', icon: '✹' },
+  Mythic: { color: '#e65c36', dark: '#a52e24', icon: '✸' },
+};
+const tiers = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 
-function polygon(ctx, points, fill) {
+function rounded(ctx, x, y, width, height, radius, fill, stroke, lineWidth = 1) {
   ctx.fillStyle = fill;
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lineWidth;
   ctx.beginPath();
-  points.forEach(([px, py], index) => index ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
-  ctx.closePath();
+  ctx.roundRect(x, y, width, height, radius);
   ctx.fill();
+  if (lineWidth) ctx.stroke();
 }
 
-function drawMascot(ctx, card, cx, cy, radius, suit) {
-  const tier = rarityRank[card.tier] || 0;
-  const foil = rarityColors[card.tier] || '#a7b4c0';
-  if (tier >= 2) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.strokeStyle = foil;
-    ctx.globalAlpha = tier === 2 ? .22 : .34;
-    ctx.lineWidth = tier === 4 ? 3 : 2;
+function drawShape(ctx, shape, x, y, size, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2, size * .1);
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (shape === '◆') {
+    ctx.moveTo(0, -size); ctx.lineTo(size * .78, 0); ctx.lineTo(0, size); ctx.lineTo(-size * .78, 0); ctx.closePath(); ctx.fill();
+  } else if (shape === '★') {
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? size * .43 : size; i ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
+  } else if (shape === '⬡') {
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; i ? ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size) : ctx.moveTo(Math.cos(a) * size, Math.sin(a) * size); }
+    ctx.closePath(); ctx.stroke();
+  } else if (shape === '▲') {
+    ctx.moveTo(0, -size); ctx.lineTo(size * .9, size * .72); ctx.lineTo(-size * .9, size * .72); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.arc(0, 0, size * .78, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawMascot(ctx, card, cx, cy, radius, suit, color) {
+  const tier = Math.max(0, tiers.indexOf(card.tier));
+  ctx.save();
+  if (tier >= 3) {
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = .45;
+    ctx.lineWidth = Math.max(1, radius * .025);
     for (let i = 0; i < 16; i++) {
       const a = i * Math.PI / 8;
-      ctx.beginPath(); ctx.moveTo(Math.cos(a) * radius * .78, Math.sin(a) * radius * .78);
-      ctx.lineTo(Math.cos(a) * radius * (tier === 4 ? 1.5 : 1.28), Math.sin(a) * radius * (tier === 4 ? 1.5 : 1.28)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * radius * 1.05, cy + Math.sin(a) * radius * 1.05);
+      ctx.lineTo(cx + Math.cos(a) * radius * 1.38, cy + Math.sin(a) * radius * 1.38); ctx.stroke();
     }
-    ctx.restore();
   }
-
-  const gold = card.suit === 'Meme' ? '#ffcf75' : suit.color;
-  const metal = card.tier === 'Mythic' ? '#ff9f43' : card.tier === 'Legendary' ? '#ffd166' : '#78a6bf';
-  ctx.save();
-  ctx.shadowColor = foil; ctx.shadowBlur = tier >= 3 ? 18 : 7;
-  const grad = ctx.createRadialGradient(cx - radius * .35, cy - radius * .4, radius * .08, cx, cy, radius);
-  grad.addColorStop(0, card.tier === 'Mythic' ? '#fff2c6' : '#f9e5a1');
-  grad.addColorStop(.35, metal); grad.addColorStop(1, '#38495b');
-  ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-  ctx.shadowBlur = 0; ctx.strokeStyle = foil; ctx.lineWidth = Math.max(2, radius * .08); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, radius * .025);
-  ctx.beginPath(); ctx.arc(cx, cy, radius * .82, -.8, 2.5); ctx.stroke();
-
-  // The suit emblem sits in its own little medallion, below the ticker and clear of all copy.
-  ctx.fillStyle = '#172634'; ctx.globalAlpha = .92; ctx.beginPath(); ctx.arc(cx, cy - radius * .32, radius * .3, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-  ctx.fillStyle = suit.color;
-  ctx.font = `900 ${Math.round(radius * .48)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(suit.shape, cx, cy - radius * .31);
-
-  // Friendly coin character features vary by suit: meme grin, diamond golem, hex bot, oracle, gamer.
-  const eyeY = cy + radius * .02, eyeGap = radius * .29, eyeR = Math.max(2, radius * .075);
-  ctx.fillStyle = '#182432';
-  if (card.suit === 'Meme') {
-    ctx.beginPath(); ctx.arc(cx - eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.arc(cx + eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#452c2c'; ctx.lineWidth = Math.max(2, radius * .07); ctx.beginPath(); ctx.arc(cx, cy + radius * .17, radius * .33, .15, Math.PI - .15); ctx.stroke();
-    ctx.strokeStyle = '#fff5d3'; ctx.lineWidth = Math.max(1, radius * .035); ctx.beginPath(); ctx.moveTo(cx - radius * .22, cy + radius * .2); ctx.lineTo(cx + radius * .22, cy + radius * .2); ctx.stroke();
-  } else if (card.suit === 'DeFi') {
-    ctx.fillStyle = '#182432'; ctx.beginPath(); ctx.arc(cx - eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.arc(cx + eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#182432'; ctx.lineWidth = Math.max(2, radius * .065); ctx.beginPath(); ctx.moveTo(cx - radius * .2, cy + radius * .27); ctx.lineTo(cx + radius * .2, cy + radius * .27); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy + radius * .04, radius * .48, .2, 2.9); ctx.stroke();
-  } else if (card.suit === 'AI') {
-    ctx.strokeStyle = '#182432'; ctx.lineWidth = Math.max(2, radius * .06);
-    ctx.beginPath(); ctx.moveTo(cx - eyeGap, eyeY); ctx.lineTo(cx - eyeGap * .45, eyeY); ctx.moveTo(cx + eyeGap * .45, eyeY); ctx.lineTo(cx + eyeGap, eyeY); ctx.stroke();
-    ctx.fillStyle = '#182432'; ctx.fillRect(cx - radius * .18, cy + radius * .24, radius * .36, Math.max(2, radius * .07));
-    ctx.fillStyle = '#d9f7ff'; ctx.beginPath(); ctx.arc(cx, cy + radius * .02, radius * .05, 0, Math.PI * 2); ctx.fill();
-  } else if (card.suit === 'Gaming') {
-    ctx.fillStyle = '#182432'; ctx.beginPath(); ctx.arc(cx - eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.arc(cx + eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#182432'; ctx.lineWidth = Math.max(2, radius * .065); ctx.beginPath(); ctx.arc(cx, cy + radius * .17, radius * .22, .15, Math.PI - .15); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.globalAlpha = .8; ctx.beginPath(); ctx.arc(cx - radius * .48, cy + radius * .48, radius * .1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-  } else {
-    ctx.fillStyle = '#182432'; ctx.beginPath(); ctx.arc(cx - eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.arc(cx + eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#182432'; ctx.lineWidth = Math.max(2, radius * .06); ctx.beginPath(); ctx.moveTo(cx - radius * .18, cy + radius * .24); ctx.quadraticCurveTo(cx, cy + radius * .36, cx + radius * .18, cy + radius * .24); ctx.stroke();
-  }
+  ctx.globalAlpha = 1;
+  ctx.shadowColor = color; ctx.shadowBlur = tier >= 2 ? radius * .3 : radius * .12;
+  const coin = ctx.createRadialGradient(cx - radius * .34, cy - radius * .4, radius * .06, cx, cy, radius);
+  coin.addColorStop(0, '#fff8d8'); coin.addColorStop(.32, card.suit === 'Meme' ? '#ffbd69' : '#f8d875');
+  coin.addColorStop(.72, color); coin.addColorStop(1, '#7a4b27');
+  ctx.fillStyle = coin; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = Math.max(2, radius * .08); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1, radius * .035); ctx.beginPath(); ctx.arc(cx, cy, radius * .78, -.9, 2.3); ctx.stroke();
+  // Each suit keeps its own shape silhouette behind a friendly, readable coin face.
+  drawShape(ctx, suit.shape, cx, cy - radius * .28, radius * .38, suit.color);
+  const eyeY = cy + radius * .02, eyeGap = radius * .27, eyeR = Math.max(2, radius * .075);
+  ctx.fillStyle = '#382b27';
+  ctx.beginPath(); ctx.arc(cx - eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.arc(cx + eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#382b27'; ctx.lineWidth = Math.max(2, radius * .07); ctx.beginPath();
+  ctx.arc(cx, cy + radius * .12, radius * .27, .18, Math.PI - .18); ctx.stroke();
   ctx.restore();
 }
 
 export function drawCard(ctx, card, x, y, width, height, selected = false, alpha = 1, telegraph = false) {
   const suit = SUITS.find(item => item.name === card.suit) || SUITS[0];
-  const compact = height < 145;
-  const scale = Math.min(width / 210, height / 190);
-  const pad = Math.max(7, 9 * scale);
-  const nameSize = Math.max(9, Math.min(15, 13 * scale));
-  const tickerSize = Math.max(15, Math.min(27, 23 * scale));
-  const tierColor = rarityColors[card.tier] || '#fff';
-  const moveColor = card.change >= 0 ? '#8be28b' : '#ff7777';
-  const move = `${card.change >= 0 ? '▲ +' : '▼ '}${Math.abs(card.change || 0).toFixed(0)}%`;
-  ctx.save(); ctx.globalAlpha = alpha;
-  ctx.shadowColor = selected ? '#c3f56b' : telegraph ? '#ff525f' : 'transparent';
-  ctx.shadowBlur = selected ? 15 : telegraph ? 16 : 0;
-  const bg = ctx.createLinearGradient(x, y, x, y + height); bg.addColorStop(0, '#19344a'); bg.addColorStop(1, '#0b1a29');
-  ctx.fillStyle = bg; ctx.strokeStyle = telegraph ? '#ff525f' : selected ? '#c3f56b' : tierColor; ctx.lineWidth = telegraph ? 4 : selected ? 3 : 1.5;
-  ctx.beginPath(); ctx.roundRect(x, y, width, height, 11); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-  ctx.save(); ctx.beginPath(); ctx.roundRect(x + 2, y + 2, width - 4, height - 4, 9); ctx.clip();
-  if ((rarityRank[card.tier] || 0) >= 2) { ctx.fillStyle = tierColor; ctx.globalAlpha = .07; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + width, y); ctx.lineTo(x + width * .42, y + height); ctx.fill(); ctx.globalAlpha = 1; }
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const topY = y + Math.max(17, height * .115);
-  ctx.fillStyle = tierColor; ctx.font = `900 ${Math.max(8, 9 * scale)}px system-ui`; ctx.fillText(card.tier.toUpperCase(), x + pad, topY);
-  // Suit lives in a dedicated corner badge; the ticker starts well to its left.
-  const badgeR = Math.max(9, 11 * scale), badgeX = x + width - pad - badgeR, badgeY = y + badgeR + 4;
-  ctx.fillStyle = '#0c1b29'; ctx.strokeStyle = suit.color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = suit.color; ctx.font = `900 ${Math.max(11, badgeR * 1.3)}px system-ui`; ctx.fillText(suit.shape, badgeX, badgeY + .5);
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#f8fbff'; ctx.font = `1000 ${tickerSize}px system-ui`; ctx.fillText(card.ticker, x + pad, y + Math.max(38, height * .26));
-  ctx.fillStyle = '#c8d7e2'; ctx.font = `700 ${nameSize}px system-ui`; ctx.fillText(card.name.length > 19 ? `${card.name.slice(0, 17)}…` : card.name, x + pad, y + Math.max(51, height * .35));
+  const tier = rarity[card.tier] || rarity.Common;
+  const scale = Math.min(width / 172, height / 240);
+  const pad = Math.max(8, width * .075);
+  const small = height < 210;
+  const headerH = height * .215;
+  const artTop = y + headerH + height * .035;
+  const artBottom = y + height * .58;
+  const footerY = y + height * .605;
+  const font = n => Math.max(8, n * scale);
+  const text = (value, tx, ty, size, color, weight = 800, align = 'left') => {
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
+    ctx.font = `${weight} ${Math.max(8, size * scale)}px system-ui, sans-serif`; ctx.fillText(value, tx, ty);
+  };
 
-  const footerTop = y + height - (compact ? 42 : 58);
-  const artTop = y + (compact ? height * .35 : Math.max(55, height * .38)), artBottom = footerTop - 3;
-  const battlePlayer = width === 220 && height === 148;
-  const battleOpponent = width === 220 && height === 150;
-  const battleMascotRadius = battlePlayer ? 34 : battleOpponent ? 30 : null;
-  const artRadius = battleMascotRadius ?? Math.max(15, Math.min((artBottom - artTop) * .47, width * .19));
-  // Battle cards keep their copy on the left; this middle bay gives the larger coin room to breathe.
-  const artCenterX = battlePlayer || battleOpponent ? x + width * .74 : x + width * .5;
-  drawMascot(ctx, card, artCenterX, (artTop + artBottom) * .5, artRadius, suit);
-  ctx.strokeStyle = 'rgba(175,205,223,.23)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + pad, footerTop); ctx.lineTo(x + width - pad, footerTop); ctx.stroke();
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const abilitySize = Math.max(8, Math.min(12, 10.5 * scale));
-  ctx.fillStyle = '#ead28b'; ctx.font = `800 ${abilitySize}px system-ui`;
-  const abilityText = `${card.ability} • COST $${card.cost}`;
-  ctx.fillText(abilityText.length > 25 ? `${abilityText.slice(0, 23)}…` : abilityText, x + pad, y + height - (compact ? 34 : 41));
-  ctx.fillStyle = moveColor; ctx.font = `1000 ${Math.max(13, Math.min(compact ? 18 : 22, width * .105))}px system-ui`;
-  ctx.fillText(move, x + pad, y + height - (compact ? 17 : 22));
-  ctx.textAlign = 'right'; ctx.fillStyle = '#f7fbff'; ctx.font = `800 ${Math.max(8, Math.min(11, 9.5 * scale))}px system-ui`;
-  ctx.fillText(`ATK ${card.atk + (card.upgrade || 0) * 4}  •  $${card.price.toFixed(2)}`, x + width - pad, y + height - 5);
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.shadowColor = selected ? '#20a56d' : telegraph ? '#db514c' : 'rgba(26,49,60,.28)';
+  ctx.shadowBlur = selected || telegraph ? 18 : 9; ctx.shadowOffsetY = selected ? 5 : 3;
+  rounded(ctx, x, y, width, height, Math.max(9, width * .075), tier.color, tier.dark, Math.max(4, width * .035));
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  const inset = Math.max(4, width * .035);
+  rounded(ctx, x + inset, y + inset, width - inset * 2, height - inset * 2, Math.max(6, width * .05), '#fffaf0', tier.dark, Math.max(1, width * .009));
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x + inset, y + inset, width - inset * 2, height - inset * 2, Math.max(6, width * .05)); ctx.clip();
+  ctx.fillStyle = tier.color; ctx.fillRect(x + inset, y + inset, width - inset * 2, headerH);
+  ctx.fillStyle = tier.dark; ctx.fillRect(x + inset, y + inset + headerH - 2, width - inset * 2, 3);
+  const tickerSize = small ? 19 : 25;
+  text(card.ticker, x + pad, y + height * .083, tickerSize, '#fff', 1000);
+  const name = card.name.length > (small ? 13 : 17) ? `${card.name.slice(0, small ? 12 : 16)}…` : card.name;
+  text(name, x + pad, y + height * .161, small ? 9 : 11, '#fff', 700);
+  const pipR = Math.max(12, width * .105), pipX = x + width - pad - pipR, pipY = y + height * .102;
+  ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = tier.dark; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pipX, pipY, pipR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  text(`$${card.cost}`, pipX, pipY, small ? 10 : 12, tier.dark, 1000, 'center');
+
+  const artH = artBottom - artTop;
+  const artX = x + pad * .72, artW = width - pad * 1.44;
+  rounded(ctx, artX, artTop, artW, artH, Math.max(6, width * .04), '#f5ecd8', '#e4d9c2', 1);
+  const cx = x + width / 2, cy = artTop + artH * .52;
+  drawMascot(ctx, card, cx, cy, Math.min(artH * .37, width * .235), suit, tier.color);
+  drawShape(ctx, suit.shape, x + width - pad * 1.2, artBottom - pad * .9, Math.max(7, width * .045), suit.color);
+
+  const badgeW = Math.min(width - pad * 2, width * .7), badgeH = Math.max(17, height * .075), badgeX = x + (width - badgeW) / 2;
+  rounded(ctx, badgeX, y + height * .565, badgeW, badgeH, badgeH / 2, tier.color, tier.dark, 1);
+  drawShape(ctx, tier.icon, badgeX + badgeH * .65, y + height * .565 + badgeH / 2, badgeH * .24, '#fff');
+  text(card.tier.toUpperCase(), badgeX + badgeW / 2 + badgeH * .18, y + height * .565 + badgeH / 2, small ? 8 : 10, '#fff', 1000, 'center');
+
+  // Three aligned, high-contrast stat rows and one short ability pill stay inside the card frame.
+  const rowH = height * .075, rowStart = footerY + height * .026;
+  ctx.strokeStyle = '#e6dece'; ctx.lineWidth = 1;
+  for (let i = 0; i < 3; i++) { const ly = rowStart + rowH * (i + 1) - rowH * .08; ctx.beginPath(); ctx.moveTo(x + pad, ly); ctx.lineTo(x + width - pad, ly); ctx.stroke(); }
+  text('PRICE', x + pad, rowStart + rowH * .42, 8, '#78818a', 800);
+  text(`$${Number(card.price).toFixed(2)}`, x + width - pad, rowStart + rowH * .42, small ? 10 : 12, '#263645', 900, 'right');
+  const moveColor = card.change >= 0 ? '#16834d' : '#c83f46';
+  text('MOMENTUM', x + pad, rowStart + rowH * 1.42, 8, '#78818a', 800);
+  text(`${card.change >= 0 ? '▲ +' : '▼ '}${Math.abs(card.change || 0).toFixed(0)}%`, x + width - pad, rowStart + rowH * 1.42, small ? 13 : 16, moveColor, 1000, 'right');
+  text('POWER', x + pad, rowStart + rowH * 2.42, 8, '#78818a', 800);
+  text(`${card.atk + (card.upgrade || 0) * 4} ATK`, x + width - pad, rowStart + rowH * 2.42, small ? 12 : 15, '#263645', 1000, 'right');
+  const pillY = y + height - height * .115, pillH = Math.max(16, height * .075);
+  rounded(ctx, x + pad * .8, pillY, width - pad * 1.6, pillH, pillH / 2, '#e9f1eb', '#c8d9cd', 1);
+  const ability = card.ability.length > (small ? 12 : 16) ? `${card.ability.slice(0, small ? 11 : 15)}…` : card.ability;
+  text(ability, x + width / 2, pillY + pillH / 2, small ? 8 : 10, '#355b45', 900, 'center');
+
+  if (card.tier === 'Legendary' || card.tier === 'Mythic') {
+    ctx.save(); ctx.globalAlpha = .17; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x + width * .68, y + inset); ctx.lineTo(x + width * .82, y + inset); ctx.lineTo(x + width * .34, y + height - inset); ctx.lineTo(x + width * .2, y + height - inset); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = .9; for (let i = 0; i < 4; i++) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + width * (.2 + i * .2), y + height * (.31 + (i % 2) * .12), Math.max(1, width * .012), 0, Math.PI * 2); ctx.fill(); } ctx.restore();
+  }
+  if (selected || telegraph) {
+    ctx.strokeStyle = telegraph ? '#d94745' : '#148c59'; ctx.lineWidth = Math.max(2, width * .025);
+    ctx.beginPath(); ctx.roundRect(x + 1, y + 1, width - 2, height - 2, Math.max(9, width * .075)); ctx.stroke();
+  }
   ctx.restore(); ctx.restore();
 }

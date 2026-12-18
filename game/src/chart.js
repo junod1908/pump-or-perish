@@ -3,7 +3,7 @@ export function drawChart(ctx, x, y, width, height, card, turn) {
   const bg = ctx.createLinearGradient(x, y, x, y + height); bg.addColorStop(0, '#102538'); bg.addColorStop(1, '#081522');
   ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x, y, width, height, 14); ctx.fill();
   ctx.strokeStyle = '#456178'; ctx.lineWidth = 1.5; ctx.stroke();
-  const plotTop = y + 43, plotBottom = y + height - 27, left = x + 18, right = x + width - 15;
+  const plotTop = y + 38, plotBottom = y + height - 10, left = x + 18, right = x + width - 15;
   for (let i = 0; i < 4; i++) {
     const gy = plotTop + i * (plotBottom - plotTop) / 3;
     ctx.strokeStyle = 'rgba(174,207,223,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, gy); ctx.lineTo(right, gy); ctx.stroke();
@@ -38,6 +38,6 @@ export function drawChart(ctx, x, y, width, height, card, turn) {
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color; ctx.font = '1000 27px system-ui';
   ctx.fillText(`${pumping ? '↗' : '↘'} ${pumping ? '+' : '−'}${Math.abs(card.change || 0).toFixed(0)}%`, x + 16, y + 31);
   ctx.textAlign = 'right'; ctx.fillStyle = '#d5e2eb'; ctx.font = '800 12px system-ui';
-  ctx.fillText(`${card.ticker}  •  MARKET TURN ${turn}`, x + width - 14, y + height - 8);
+  ctx.fillText(`${card.ticker}  •  MARKET TURN ${turn}`, x + width - 14, y + 24);
   ctx.restore();
 }

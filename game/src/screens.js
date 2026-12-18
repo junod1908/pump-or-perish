@@ -1,51 +1,71 @@
-function coin(ctx, x, y, r, color, letter) {
-  const g = ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r); g.addColorStop(0,'#fff2b5'); g.addColorStop(.35,color); g.addColorStop(1,'#583f19');
-  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='#ffe39a'; ctx.lineWidth=Math.max(3,r*.09); ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,r*.78,-.8,2.2); ctx.stroke();
-  ctx.fillStyle='#332915'; ctx.font=`1000 ${r*.9}px system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(letter,x,y+2);
+import { COINS } from './coins.js';
+import { drawCard } from './card-renderer.js';
+
+function panel(ctx, x, y, width, height, fill = '#fffdf5', stroke = '#b9d4c7') {
+  ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x, y, width, height, 22); ctx.fill(); ctx.stroke();
+}
+
+function drawBackdrop(ctx, width, height) {
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, '#c5f1e8'); sky.addColorStop(.55, '#8fd8c5'); sky.addColorStop(1, '#5bb99e');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
+  ctx.globalAlpha = .12; ctx.fillStyle = '#fff';
+  for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(90 + i * 195, 120 + (i % 2) * 24, 105, 18, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1;
 }
 
 export function drawTitle(ctx, width, height) {
-  ctx.fillStyle = '#081522'; ctx.fillRect(0, 0, width, height);
-  const glow=ctx.createRadialGradient(width/2,210,20,width/2,260,620); glow.addColorStop(0,'rgba(79,153,181,.24)'); glow.addColorStop(1,'rgba(4,12,22,0)'); ctx.fillStyle=glow; ctx.fillRect(0,0,width,height);
-  ctx.save(); ctx.translate(width/2,475); ctx.globalAlpha=.11; ctx.strokeStyle='#63d5ff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,310,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,270,0,Math.PI*2); ctx.stroke(); ctx.restore();
-  ctx.textAlign = 'center'; ctx.textBaseline='alphabetic';
-  ctx.fillStyle = '#f6fbff'; ctx.shadowColor='#71dcff'; ctx.shadowBlur=22; ctx.font = '1000 88px system-ui'; ctx.fillText('PUMP OR PERISH', width / 2, 114); ctx.shadowBlur=0;
-  ctx.fillStyle = '#9dec69'; ctx.font = '900 23px system-ui'; ctx.fillText('60 COIN CARDS  •  8 BRACKET BOSSES  •  12 MARKET SHOCKS', width / 2, 158);
-  ctx.fillStyle = '#d3e0e8'; ctx.font = '700 17px system-ui'; ctx.fillText('LEVERAGE  •  RUG PULLS  •  PACK OPENINGS', width / 2, 190);
-  ctx.font = '700 20px system-ui'; ctx.fillText('Read the ticker. Counter the telegraph. Survive the leverage.', width / 2, 228);
-  ctx.font = '700 16px system-ui'; ctx.fillStyle='#b7c9d7'; ctx.fillText('Pick a coin  •  Q LONG  •  W SHORT  •  E HOLD  •  L 3x LEVERAGE', width / 2, 256);
+  drawBackdrop(ctx, width, height);
+  panel(ctx, 70, 28, width - 140, 286, '#f9fff8', '#5da98e');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#153c3b'; ctx.font = '1000 72px system-ui'; ctx.fillText('PUMP OR PERISH', width / 2, 110);
+  ctx.fillStyle = '#277553'; ctx.font = '900 22px system-ui'; ctx.fillText('60 COIN CARDS  •  8 BRACKET BOSSES  •  12 MARKET SHOCKS', width / 2, 151);
+  ctx.fillStyle = '#405f58'; ctx.font = '800 17px system-ui'; ctx.fillText('LEVERAGE  •  RUG PULLS  •  PACK OPENINGS', width / 2, 183);
+  ctx.fillStyle = '#244a43'; ctx.font = '700 19px system-ui'; ctx.fillText('Read the ticker. Counter the telegraph. Survive the leverage.', width / 2, 225);
+  ctx.fillStyle = '#58736a'; ctx.font = '700 15px system-ui'; ctx.fillText('Choose a coin  •  Q LONG  •  W SHORT  •  E HOLD  •  L 3x LEVERAGE', width / 2, 260);
+  panel(ctx, 64, 334, width - 128, 340, '#4bb494', '#258a70');
+  ctx.fillStyle = '#17634f'; ctx.font = '1000 18px system-ui'; ctx.fillText('THE MARKET TABLE  •  BUILD YOUR FIVE CARD HAND', width / 2, 362);
+  const w = 174, h = 244, gap = 38, start = (width - (5 * w + 4 * gap)) / 2;
+  COINS.slice(0, 5).forEach((card, i) => drawCard(ctx, card, start + i * (w + gap), 385, w, h));
   ctx.textAlign = 'left';
 }
 
-function trophy(ctx,x,y) {
-  coin(ctx,x,y,63,'#ffd166','P');
-  ctx.strokeStyle='#ffdf80'; ctx.lineWidth=11; ctx.beginPath(); ctx.moveTo(x-38,y+48); ctx.lineTo(x-38,y+74); ctx.lineTo(x+38,y+74); ctx.lineTo(x+38,y+48); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x-54,y-24); ctx.quadraticCurveTo(x-96,y-10,x-54,y+25); ctx.moveTo(x+54,y-24); ctx.quadraticCurveTo(x+96,y-10,x+54,y+25); ctx.stroke();
+function trophy(ctx, x, y) {
+  ctx.fillStyle = '#f5c949'; ctx.strokeStyle = '#a97015'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(x, y, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff5c9'; ctx.font = '1000 54px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', x, y + 2);
+  ctx.strokeStyle = '#9b651a'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x - 34, y + 53); ctx.lineTo(x - 34, y + 77); ctx.lineTo(x + 34, y + 77); ctx.lineTo(x + 34, y + 53); ctx.stroke();
 }
 
-function crackedCoin(ctx,x,y) {
-  ctx.fillStyle='#752d3a'; ctx.beginPath(); ctx.arc(x,y,57,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#ff7681'; ctx.lineWidth=5; ctx.stroke();
-  ctx.strokeStyle='#ffb2ae'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x-6,y-47); ctx.lineTo(x+9,y-14); ctx.lineTo(x-12,y+2); ctx.lineTo(x+14,y+22); ctx.lineTo(x+2,y+51); ctx.stroke();
-  ctx.fillStyle='#ffd5c9'; ctx.font='1000 26px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('−$',x,y+1);
+function crackedCoin(ctx, x, y) {
+  ctx.fillStyle = '#e77a6e'; ctx.strokeStyle = '#a63837'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(x, y, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#fff0d7'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - 7, y - 48); ctx.lineTo(x + 8, y - 14); ctx.lineTo(x - 12, y + 3); ctx.lineTo(x + 15, y + 23); ctx.lineTo(x + 3, y + 49); ctx.stroke();
 }
 
 export function drawEnd(ctx, width, height, state, champion = false) {
-  ctx.fillStyle='#081522'; ctx.fillRect(0,0,width,height);
-  const glow=ctx.createRadialGradient(width/2,315,20,width/2,330,660); glow.addColorStop(0,champion?'rgba(255,190,66,.21)':'rgba(255,71,96,.19)'); glow.addColorStop(1,'rgba(4,12,22,0)'); ctx.fillStyle=glow; ctx.fillRect(0,0,width,height);
-  // Frozen confetti and coin rays make the recap feel like a completed run, even in staged shots.
-  for(let i=0;i<42;i++){const a=i*2.399,rr=120+(i*47%360),px=width/2+Math.cos(a)*rr,py=310+Math.sin(a)*rr*.55;ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=['#ffd166','#8be28b','#58d6ff','#ff6f91'][i%4];ctx.globalAlpha=.75;ctx.fillRect(-3,-8,6,16);ctx.restore();}
-  ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillStyle=champion?'#ffd166':'#ff7180'; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=24; ctx.font='1000 68px system-ui'; ctx.fillText(champion?'CHAMPION':'LIQUIDATED',width/2,94); ctx.shadowBlur=0;
-  ctx.fillStyle='#f7fbff'; ctx.font='900 25px system-ui'; ctx.fillText(champion?'YOU BEAT THE MARKET':'THE MARKET GOT YOU',width/2,132);
-  ctx.fillStyle='#9dec69'; ctx.font='800 17px system-ui'; ctx.fillText(`BRACKET COMPLETE  •  ${state.stats.cleared}/8 BOSSES`,width/2,166);
-  const panels=[{x:70,title:'CHAMPION',sub:'MARKET CONQUEROR',color:'#ffd166'},{x:670,title:'LIQUIDATED',sub:'THE COST OF LEVERAGE',color:'#ff7180'}];
-  panels.forEach((p,i)=>{ctx.fillStyle=i?'rgba(81,28,42,.8)':'rgba(48,42,25,.84)';ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(p.x,190,540,330,20);ctx.fill();ctx.stroke();ctx.textAlign='left';ctx.fillStyle=p.color;ctx.font='1000 24px system-ui';ctx.fillText(p.title,p.x+28,229);ctx.fillStyle='#b9c9d5';ctx.font='800 13px system-ui';ctx.fillText(p.sub,p.x+29,252);});
-  trophy(ctx,335,350); crackedCoin(ctx,935,350);
-  ctx.textAlign='center';ctx.fillStyle='#eff6fb';ctx.font='800 15px system-ui';ctx.fillText('8 named bosses  •  5 coin suits  •  12 market shocks',340,449);ctx.fillText('Cracked coin  •  red liquidation stamp  •  run ends',940,449);
-  ctx.fillStyle='#112638';ctx.strokeStyle='#668195';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(150,548,980,92,16);ctx.fill();ctx.stroke();
-  const stats=[['BOSSES',`${state.stats.cleared}/8`],['BIGGEST PUMP',`${state.stats.biggestPump.toFixed(1)}%`],['LIQUIDATIONS',`${state.stats.liquidations}`],['CAPITAL',`$${state.capital}`]];
-  stats.forEach((item,i)=>{const sx=272+i*245;ctx.textAlign='center';ctx.fillStyle='#91aabd';ctx.font='800 13px system-ui';ctx.fillText(item[0],sx,579);ctx.fillStyle=i===1?'#8be28b':'#f7fbff';ctx.font='1000 25px system-ui';ctx.fillText(item[1],sx,616);});
-  ctx.fillStyle='#d4e1e8';ctx.font='700 17px system-ui';ctx.fillText('PRESS R OR CLICK RESTART RUN',width/2,682);
-  ctx.textAlign='left';
+  drawBackdrop(ctx, width, height);
+  panel(ctx, 70, 26, width - 140, 130, '#fbfff8', champion ? '#d2a635' : '#c75a54');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = champion ? '#986209' : '#a33d43'; ctx.font = '1000 58px system-ui'; ctx.fillText(champion ? 'CHAMPION' : 'LIQUIDATED', width / 2, 91);
+  ctx.fillStyle = '#294f47'; ctx.font = '900 21px system-ui'; ctx.fillText(champion ? 'YOU BEAT THE MARKET' : 'THE MARKET GOT YOU', width / 2, 128);
+  panel(ctx, 70, 177, width - 140, 336, '#4bb494', '#258a70');
+  const x = 113;
+  drawCard(ctx, COINS[champion ? 58 : 19], x, 216, 186, 260);
+  ctx.textAlign = 'left'; ctx.fillStyle = champion ? '#fff4c5' : '#fff0e8';
+  ctx.font = '1000 31px system-ui'; ctx.fillText(champion ? 'BRACKET COMPLETE' : 'RUN ENDED', 355, 258);
+  ctx.fillStyle = '#f5fff9'; ctx.font = '800 18px system-ui';
+  ctx.fillText(`${state.stats.cleared}/8 bosses cleared`, 355, 302);
+  ctx.fillText('5 suits  •  60 coin cards  •  12 market shocks', 355, 338);
+  ctx.fillText(champion ? 'The final boss is down. Your hand made the call.' : 'Leverage magnified the loss. Build a new hand and try again.', 355, 376);
+  champion ? trophy(ctx, 1045, 348) : crackedCoin(ctx, 1045, 348);
+  panel(ctx, 115, 548, width - 230, 104, '#f9fff8', '#9bc7b4');
+  const stats = [['BOSSES', `${state.stats.cleared}/8`], ['BIGGEST PUMP', `${state.stats.biggestPump.toFixed(1)}%`], ['LIQUIDATIONS', `${state.stats.liquidations}`], ['CAPITAL', `$${state.capital}`]];
+  stats.forEach(([label, value], i) => {
+    const sx = 235 + i * 270; ctx.textAlign = 'center'; ctx.fillStyle = '#627b70'; ctx.font = '800 13px system-ui'; ctx.fillText(label, sx, 581);
+    ctx.fillStyle = '#234a3d'; ctx.font = '1000 25px system-ui'; ctx.fillText(value, sx, 622);
+  });
+  ctx.textAlign = 'center'; ctx.fillStyle = '#285e4d'; ctx.font = '800 16px system-ui'; ctx.fillText('PRESS R OR CLICK RESTART RUN', width / 2, 690);
+  ctx.textAlign = 'left';
 }
