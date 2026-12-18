@@ -82,12 +82,17 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   const small = height < 210;
   const headerH = height * .215;
   const artTop = y + headerH + height * .035;
-  const artBottom = y + height * .58;
-  const footerY = y + height * .605;
+  const artBottom = y + height * .545;
+  const footerY = y + height * .628;
   const font = n => Math.max(8, n * scale);
-  const text = (value, tx, ty, size, color, weight = 800, align = 'left') => {
+  const text = (value, tx, ty, size, color, weight = 800, align = 'left', maxWidth = 0) => {
     ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
-    ctx.font = `${weight} ${Math.max(8, size * scale)}px system-ui, sans-serif`; ctx.fillText(value, tx, ty);
+    let px = Math.max(8, size * scale);
+    ctx.font = `${weight} ${px}px system-ui, sans-serif`;
+    while (maxWidth && px > 6.5 && ctx.measureText(value).width > maxWidth) {
+      px -= .5; ctx.font = `${weight} ${px}px system-ui, sans-serif`;
+    }
+    ctx.fillText(value, tx, ty);
   };
 
   ctx.save(); ctx.globalAlpha = alpha;
@@ -101,9 +106,8 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   ctx.fillStyle = tier.color; ctx.fillRect(x + inset, y + inset, width - inset * 2, headerH);
   ctx.fillStyle = tier.dark; ctx.fillRect(x + inset, y + inset + headerH - 2, width - inset * 2, 3);
   const tickerSize = small ? 19 : 25;
-  text(card.ticker, x + pad, y + height * .083, tickerSize, '#fff', 1000);
-  const name = card.name.length > (small ? 13 : 17) ? `${card.name.slice(0, small ? 12 : 16)}…` : card.name;
-  text(name, x + pad, y + height * .161, small ? 9 : 11, '#fff', 700);
+  text(card.ticker, x + pad, y + height * .083, tickerSize, '#fff', 1000, 'left', width - pad * 2 - Math.max(12, width * .105) * 2 - 6);
+  text(card.name, x + pad, y + height * .161, small ? 9 : 11, '#fff', 700, 'left', width - pad * 2 - Math.max(12, width * .105) * 2 - 6);
   const pipR = Math.max(12, width * .105), pipX = x + width - pad - pipR, pipY = y + height * .102;
   ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = tier.dark; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pipX, pipY, pipR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   text(`$${card.cost}`, pipX, pipY, small ? 10 : 12, tier.dark, 1000, 'center');
@@ -115,26 +119,25 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   drawMascot(ctx, card, cx, cy, Math.min(artH * .37, width * .235), suit, tier.color);
   drawShape(ctx, suit.shape, x + width - pad * 1.2, artBottom - pad * .9, Math.max(7, width * .045), suit.color);
 
-  const badgeW = Math.min(width - pad * 2, width * .7), badgeH = Math.max(17, height * .075), badgeX = x + (width - badgeW) / 2;
-  rounded(ctx, badgeX, y + height * .565, badgeW, badgeH, badgeH / 2, tier.color, tier.dark, 1);
-  drawShape(ctx, tier.icon, badgeX + badgeH * .65, y + height * .565 + badgeH / 2, badgeH * .24, '#fff');
-  text(card.tier.toUpperCase(), badgeX + badgeW / 2 + badgeH * .18, y + height * .565 + badgeH / 2, small ? 8 : 10, '#fff', 1000, 'center');
+  const badgeW = Math.min(width - pad * 2, width * .7), badgeH = Math.max(15, height * .062), badgeX = x + (width - badgeW) / 2, badgeY = y + height * .552;
+  rounded(ctx, badgeX, badgeY, badgeW, badgeH, badgeH / 2, tier.color, tier.dark, 1);
+  drawShape(ctx, tier.icon, badgeX + badgeH * .65, badgeY + badgeH / 2, badgeH * .24, '#fff');
+  text(card.tier.toUpperCase(), badgeX + badgeW / 2 + badgeH * .18, badgeY + badgeH / 2, small ? 8 : 10, '#fff', 1000, 'center', badgeW - badgeH * 1.6);
 
   // Three aligned, high-contrast stat rows and one short ability pill stay inside the card frame.
-  const rowH = height * .075, rowStart = footerY + height * .026;
+  const rowH = height * .068, rowStart = footerY;
   ctx.strokeStyle = '#e6dece'; ctx.lineWidth = 1;
   for (let i = 0; i < 3; i++) { const ly = rowStart + rowH * (i + 1) - rowH * .08; ctx.beginPath(); ctx.moveTo(x + pad, ly); ctx.lineTo(x + width - pad, ly); ctx.stroke(); }
-  text('PRICE', x + pad, rowStart + rowH * .42, 8, '#78818a', 800);
-  text(`$${Number(card.price).toFixed(2)}`, x + width - pad, rowStart + rowH * .42, small ? 10 : 12, '#263645', 900, 'right');
+  text('PRICE', x + pad, rowStart + rowH * .5, 8, '#78818a', 800, 'left', width * .4);
+  text(`$${Number(card.price).toFixed(2)}`, x + width - pad, rowStart + rowH * .5, small ? 10 : 12, '#263645', 900, 'right', width * .5);
   const moveColor = card.change >= 0 ? '#16834d' : '#c83f46';
-  text('MOMENTUM', x + pad, rowStart + rowH * 1.42, 8, '#78818a', 800);
-  text(`${card.change >= 0 ? '▲ +' : '▼ '}${Math.abs(card.change || 0).toFixed(0)}%`, x + width - pad, rowStart + rowH * 1.42, small ? 13 : 16, moveColor, 1000, 'right');
-  text('POWER', x + pad, rowStart + rowH * 2.42, 8, '#78818a', 800);
-  text(`${card.atk + (card.upgrade || 0) * 4} ATK`, x + width - pad, rowStart + rowH * 2.42, small ? 12 : 15, '#263645', 1000, 'right');
-  const pillY = y + height - height * .115, pillH = Math.max(16, height * .075);
+  text('MOMENTUM', x + pad, rowStart + rowH * 1.5, 8, '#78818a', 800, 'left', width * .46);
+  text(`${card.change >= 0 ? '▲ +' : '▼ '}${Math.abs(card.change || 0).toFixed(0)}%`, x + width - pad, rowStart + rowH * 1.5, small ? 13 : 16, moveColor, 1000, 'right', width * .44);
+  text('POWER', x + pad, rowStart + rowH * 2.5, 8, '#78818a', 800, 'left', width * .4);
+  text(`${card.atk + (card.upgrade || 0) * 4} ATK`, x + width - pad, rowStart + rowH * 2.5, small ? 12 : 15, '#263645', 1000, 'right', width * .5);
+  const pillY = y + height * .855, pillH = Math.max(16, height * .08);
   rounded(ctx, x + pad * .8, pillY, width - pad * 1.6, pillH, pillH / 2, '#e9f1eb', '#c8d9cd', 1);
-  const ability = card.ability.length > (small ? 12 : 16) ? `${card.ability.slice(0, small ? 11 : 15)}…` : card.ability;
-  text(ability, x + width / 2, pillY + pillH / 2, small ? 8 : 10, '#355b45', 900, 'center');
+  text(card.ability, x + width / 2, pillY + pillH / 2, small ? 9 : 11, '#355b45', 900, 'center', width - pad * 2.2);
 
   if (card.tier === 'Legendary' || card.tier === 'Mythic') {
     ctx.save(); ctx.globalAlpha = .17; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x + width * .68, y + inset); ctx.lineTo(x + width * .82, y + inset); ctx.lineTo(x + width * .34, y + height - inset); ctx.lineTo(x + width * .2, y + height - inset); ctx.closePath(); ctx.fill();

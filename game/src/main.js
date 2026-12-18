@@ -26,7 +26,7 @@ function action(type, value) {
   if (type === 'hover') {
     if (state.screen === 'pack') state.hover = value.y >= 183 && value.y <= 470 ? Math.max(0, Math.min(4, Math.floor((value.x - 76) / 229))) : -1;
     else if (state.screen === 'draft') state.hover = value.y >= 174 && value.y <= 493 ? Math.max(0, Math.min(2, Math.floor((value.x - 282) / 260))) : -1;
-    else if (state.screen === 'battle' && value.y >= 478) state.hover = Math.max(0, Math.min(4, Math.floor((value.x - 102) / 218)));
+    else if (state.screen === 'battle' && value.y >= 464) state.hover = Math.max(0, Math.min(4, Math.floor((value.x - 102) / 218)));
     else state.hover = -1;
     return;
   }
@@ -91,11 +91,11 @@ function action(type, value) {
     return;
   }
   if (state.screen === 'battle') {
-    if (y >= 478) {
+    if (y >= 464) {
       state.selected = Math.max(0, Math.min(4, Math.floor((x - 102) / 218)));
       return;
     }
-    if (y >= 428 && y <= 459) {
+    if (y >= 424 && y <= 458) {
       if (x < 314) state.stance = 'LONG';
       else if (x < 624) state.stance = 'SHORT';
       else if (x < 934) state.stance = 'HOLD';
@@ -134,14 +134,16 @@ function drawBattle(){
   text(ctx,`YOU  ${state.hp}/${state.maxHp} HP`,956,37,19,'#16834d',1000);bar(ctx,956,48,250,16,state.hp,state.maxHp,'#36ad69');text(ctx,`CAPITAL  $${state.capital}`,956,79,15,'#94640c',900);
   text(ctx,`BRACKET ${state.stage+1}/8`,540,37,17,'#275b49',950);BOSSES.forEach((b,i)=>{ctx.fillStyle=i<state.stage?'#16834d':i===state.stage?'#e5a925':'#bed1c8';ctx.beginPath();ctx.arc(563+i*22,66,6,0,Math.PI*2);ctx.fill();});
   const foeIndex=state.enemyIndex%state.enemyHand.length,foe=state.enemyHand[foeIndex]||state.enemyHand[0];
-  panel(ctx,28,105,1224,220,'#4bb494','#258a70');
-  if(state.shock||state.banner){ctx.fillStyle=state.shock?'#b64342':'#94640c';ctx.font='1000 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${state.shock ? 'MARKET SHOCK' : 'MARKET MOVE'}  •  ${(state.shock||state.banner).toUpperCase()}${state.shock?'  •  AFFECTED CARDS':' '}`,640,121);ctx.textAlign='left';}
-  ctx.textAlign='center';text(ctx,`OPPONENT HAND  •  TELEGRAPH ${foe?.ticker||'—'} / ${state.enemyIntent||boss.intent}`,640,143,16,'#164f3f',950);cardRow(state.enemyHand,150,132,170,-1,foeIndex,278,16);
-  panel(ctx,260,330,760,92,'#f8fff8','#469d7e');drawChart(ctx,425,339,430,59,state.hand[state.selected]||COINS[0],state.turn);
-  ctx.textAlign='center';text(ctx,`Stage ${state.stage+1}: ${boss.name}  •  Long beats pumps  •  Short beats dumps`,640,415,14,'#285f4e',900);
+  panel(ctx,28,100,1224,230,'#4bb494','#258a70');
+  // Shock banner gets its own pill row; the opponent label sits below it,
+  // clear of the banner and clear of the cards. Nothing overlaps.
+  {const label=state.shock?`MARKET SHOCK  •  ${state.shock.toUpperCase()}  •  AFFECTED CARDS`:state.banner?`MARKET MOVE  •  ${state.banner.toUpperCase()}`:'MARKET CALM  •  NO SHOCK THIS TURN';ctx.font='1000 15px system-ui';const bw=Math.min(760,ctx.measureText(label).width+56);ctx.fillStyle=state.shock?'#b64342':state.banner?'#94640c':'#2e7d63';ctx.beginPath();ctx.roundRect(640-bw/2,108,bw,27,14);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,640,122);ctx.textBaseline='alphabetic';ctx.textAlign='left';}
+  ctx.textAlign='center';text(ctx,`OPPONENT HAND  •  TELEGRAPH ${foe?.ticker||'—'} / ${state.enemyIntent||boss.intent}`,640,154,16,'#0f4a3a',950);cardRow(state.enemyHand,162,130,162,-1,foeIndex,283,16);
+  panel(ctx,260,336,760,84,'#f8fff8','#469d7e');drawChart(ctx,425,343,430,54,state.hand[state.selected]||COINS[0],state.turn);
+  ctx.textAlign='center';text(ctx,`Stage ${state.stage+1}: ${boss.name}  •  Long beats pumps  •  Short beats dumps`,640,414,14,'#285f4e',900);
   const opts=[['Q  LONG','#16834d'],['W  SHORT','#c83f46'],['E  HOLD / STAKE','#94640c'],[state.leverage?'L  3× ARMED':'L  3× LEVERAGE','#7549ad']];
-  opts.forEach((o,i)=>{const x=28+i*310,active=i===3?state.leverage:state.stance===['LONG','SHORT','HOLD'][i];ctx.fillStyle=active?'#f0fff1':'#f8fff8';ctx.strokeStyle=active?o[1]:'#9dbdb0';ctx.lineWidth=active?3:1.5;ctx.beginPath();ctx.roundRect(x,428,286,31,10);ctx.fill();ctx.stroke();ctx.textAlign='center';text(ctx,o[0],x+143,448,15,o[1],1000);ctx.textAlign='left';});
-  panel(ctx,28,466,1224,246,'#4bb494','#258a70');cardRow(state.hand,474,186,208,state.selected,state.shock?2:-1,112,28);ctx.textAlign='center';text(ctx,'YOUR HAND OF 5  •  SELECT A COIN, SET YOUR STANCE, THEN TRADE',640,704,14,'#154d3f',950);ctx.textAlign='left';
+  opts.forEach((o,i)=>{const x=28+i*310,active=i===3?state.leverage:state.stance===['LONG','SHORT','HOLD'][i];ctx.fillStyle=active?'#f0fff1':'#f8fff8';ctx.strokeStyle=active?o[1]:'#9dbdb0';ctx.lineWidth=active?3:1.5;ctx.beginPath();ctx.roundRect(x,426,286,31,10);ctx.fill();ctx.stroke();ctx.textAlign='center';text(ctx,o[0],x+143,446,15,o[1],1000);ctx.textAlign='left';});
+  panel(ctx,28,464,1224,248,'#4bb494','#258a70');cardRow(state.hand,472,186,206,state.selected,state.shock?2:-1,119,28);ctx.textAlign='center';text(ctx,'YOUR HAND OF 5  •  SELECT A COIN, SET YOUR STANCE, THEN TRADE',640,700,14,'#0f4a3a',950);ctx.textAlign='left';
   if(state.floatDamage){panel(ctx,520,285,240,54,'#fff8e9','#d99b17');text(ctx,`DAMAGE  −${state.floatDamage}`,640,319,24,'#a43c39',1000);state.floatDamage=0;}
 }
 
@@ -151,6 +153,6 @@ else if(shot==='pack'){state.screen='pack';state.pack=makePack(state,5);state.pa
 else if(shot==='champion'){state.screen='champion';state.stats.cleared=8;state.stage=8;state.hp=0;state.capital=93;state.stats.biggestPump=24;}
 else {state.screen='battle';state.stage=shot==='shock'?6:3;state.boss=BOSSES[state.stage];state.bossHp=shot==='shock'?81:61;state.hp=shot==='shock'?58:76;state.capital=shot==='shock'?71:46;state.hand=makePack(state,5);state.enemyHand=makePack(state,5);state.selected=2;state.turn=shot==='shock'?6:3;
   const moves=shot==='shock'?[-8,12,-34,6,17]:[9,-12,34,-7,16];state.hand.forEach((card,i)=>{card.change=moves[i];card.spark=[moves[i]*-.15,moves[i]*.2,moves[i]*.38,moves[i]*.55,moves[i]*.72,moves[i]*.86,moves[i]*.94,moves[i]];});
-  state.enemyHand.forEach((card,i)=>{const values=[15,-9,24,-13,7];card.change=values[i];card.spark=[...values.slice(0,4),...values.slice(1,5)];});state.enemyIntent='SHORT';state.shock=shot==='shock'?'ETF Approval':'Short Squeeze';state.banner=shot==='shock'?'RUG WARNING • 2/3':'MARKET SURGE';state.floatDamage=shot==='shock'?36:0;state.leverage=shot==='shock';}
+  state.enemyHand.forEach((card,i)=>{const values=[15,-9,24,-13,7];card.change=values[i];card.spark=[...values.slice(0,4),...values.slice(1,5)];});state.enemyIntent='SHORT';state.shock=shot==='shock'?'ETF Approval':'';state.banner='';state.floatDamage=shot==='shock'?36:0;state.leverage=shot==='shock';}
 }
 stageShot();requestAnimationFrame(render);
