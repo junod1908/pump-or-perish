@@ -28,10 +28,14 @@ Prices move in a seeded local simulation. Every third turn triggers a market sho
 - `game/src/battle.js` — stance, suit counters, damage, leverage, liquidation, win and loss.
 - `game/src/opponents.js` — eight bosses and intent patterns.
 - `game/src/pack-draft.js` — pack deals, swaps, shop actions.
-- `game/src/card-renderer.js`, `game/src/chart.js` — sticker-style coin cards (name pill, big art window, Power/% strip) and market chart.
+- `game/src/card-renderer.js`, `game/src/coin-mascots.js`, `game/src/chart.js` — sticker-style coin cards (name pill, big art window, Power/% strip), original parody mascots, and market chart.
 - `game/src/hud.js`, `game/src/screens.js` — HUD, title and run recap.
 - `game/src/input.js`, `game/src/audio.js`, `game/src/juice.js` — keyboard/mouse, WebAudio, impact feedback.
 
 Cards use a five-signal readability system: 5:7 portrait body in one saturated frame colour with a thick dark outline, a bright name-pill sticker straddling the top edge, an art window about 70% of the card height with no text box, and a bottom strip with two numbers only — big Power and the green/red % move. Strength reads from the Power number and frame colour, not a rarity label. The pack screen stages a tilted foil pouch on a chevron table; panels are bright with dark outlines and hard offset shadows.
 
 Run `node serve.ts` and open `http://localhost:8080`. Append `?shot=cover`, `?shot=pack`, `?shot=battle`, `?shot=shock`, `?shot=draft`, or `?shot=champion` for stable staged scenes.
+
+## Original parody art
+
+Every card character is an original mascot invented for this game — a generic archetype (bull, dog, frog, ghost, robot, wizard...) in our own sticker style. No official coin logo, symbol, or brand artwork is reproduced; tickers and coin names appear only as factual labels in a satirical market parody. The gold-coin rocket in each card's corner is the Pump or Perish game logo.

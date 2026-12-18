@@ -1,6 +1,8 @@
-// Card readability system (v4): five redundant signals, readable at thumbnail size.
-// Art is each coin's own brand logo (coin-logos.js); the corner chip is the
-// Pump or Perish game logo on every card.
+// Card readability system (v6, rules-safe): five redundant signals, readable
+// at thumbnail size. Art is an ORIGINAL parody mascot per coin archetype
+// (coin-mascots.js) — no official coin logo or brand mark is reproduced; the
+// corner chip is the Pump or Perish game logo on every card. A coin reads
+// from its big ticker pill, frame colour, and mascot archetype.
 // 1) portrait 5:7 body, one saturated frame colour per card, thick dark outline,
 //    big rounded corners; 2) bright name pill sticker straddling the top edge;
 // 3) art window ~70% of card height, no text box; 4) bottom strip with two numbers
@@ -8,7 +10,7 @@
 // and frame colour, never from a rarity label (tier = frame hue + tiny dot row).
 // Art, palette, tickers and mascot are original to this game.
 import { SUITS } from './coins.js';
-import { drawCoinLogo, drawGameLogo } from './coin-logos.js';
+import { drawCoinMascot, drawGameLogo } from './coin-mascots.js';
 
 export const INK = '#17313b';
 const CREAM = '#fffdf2';
@@ -105,7 +107,20 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   ctx.save();
   ctx.beginPath(); ctx.roundRect(ax, ay, aw, ah, w * .06); ctx.clip();
   const cx = x + w / 2, cy = ay + ah * .5;
-  // Soft suit-colour halo behind the coin logo (suit reads as colour wash).
+  // Giant ticker letters behind the mascot: the coin reads from its ticker,
+  // frame colour and archetype — never from a copied logo.
+  ctx.save();
+  ctx.globalAlpha = .10;
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let tpx = aw * .34;
+  ctx.font = `1000 ${tpx}px system-ui, sans-serif`;
+  while (tpx > 10 && ctx.measureText(card.ticker).width > aw * .92) {
+    tpx -= 2; ctx.font = `1000 ${tpx}px system-ui, sans-serif`;
+  }
+  ctx.fillText(card.ticker, cx, ay + ah * .2);
+  ctx.restore();
+  // Soft suit-colour halo behind the mascot (suit reads as colour wash).
   ctx.globalAlpha = .3;
   ctx.beginPath(); ctx.arc(cx, cy, Math.min(aw, ah) * .46, 0, Math.PI * 2);
   ctx.fillStyle = suit.color; ctx.fill();
@@ -128,7 +143,7 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
     i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
   });
   ctx.stroke();
-  // Ground shadow + the coin's own brand logo, dominant at 300px.
+  // Ground shadow + the original parody mascot, dominant at 300px.
   ctx.fillStyle = 'rgba(23,49,59,.18)';
   ctx.beginPath(); ctx.ellipse(cx, ay + ah * .9, aw * .3, ah * .045, 0, 0, Math.PI * 2); ctx.fill();
   // Sunburst halo for high tiers — foil energy without a rarity word.
@@ -145,8 +160,8 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
     }
     ctx.globalAlpha = 1;
   }
-  drawCoinLogo(ctx, card.ticker, cx, cy, logoR);
-  // Mood badge: pump/dump arrow sticker on the logo's lower-right edge, so
+  drawCoinMascot(ctx, card.ticker, cx, cy, logoR);
+  // Mood badge: pump/dump arrow sticker on the mascot's lower-right edge, so
   // direction still reads without a face or a number.
   const moodR = Math.max(8, logoR * .3), moodX = cx + logoR * .78, moodY = cy + logoR * .78;
   const pumping = (card.change || 0) >= 0;
@@ -172,7 +187,7 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   }
   // Foil shine for the top tiers.
   if (tierIndex >= 3) {
-    ctx.globalAlpha = .16; ctx.fillStyle = '#fff';
+    ctx.globalAlpha = .10; ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.moveTo(ax + aw * .62, ay); ctx.lineTo(ax + aw * .8, ay);
     ctx.lineTo(ax + aw * .3, ay + ah); ctx.lineTo(ax + aw * .12, ay + ah);
