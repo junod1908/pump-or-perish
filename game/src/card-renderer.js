@@ -1,4 +1,6 @@
-// Card readability system (v3): five redundant signals, readable at thumbnail size.
+// Card readability system (v4): five redundant signals, readable at thumbnail size.
+// Art is each coin's own brand logo (coin-logos.js); the corner chip is the
+// Pump or Perish game logo on every card.
 // 1) portrait 5:7 body, one saturated frame colour per card, thick dark outline,
 //    big rounded corners; 2) bright name pill sticker straddling the top edge;
 // 3) art window ~70% of card height, no text box; 4) bottom strip with two numbers
@@ -6,6 +8,7 @@
 // and frame colour, never from a rarity label (tier = frame hue + tiny dot row).
 // Art, palette, tickers and mascot are original to this game.
 import { SUITS } from './coins.js';
+import { drawCoinLogo, drawGameLogo } from './coin-logos.js';
 
 export const INK = '#17313b';
 const CREAM = '#fffdf2';
@@ -50,70 +53,6 @@ function drawShape(ctx, shape, x, y, size, color, filled = true) {
     ctx.arc(0, 0, size * .8, 0, Math.PI * 2);
   }
   if (filled) ctx.fill(); else ctx.stroke();
-  ctx.restore();
-}
-
-// Original coin mascot: gold coin, suit emblem, expression follows the % move
-// (smile on a pump, frown on a dump) so direction reads without any number.
-function drawMascot(ctx, card, cx, cy, r, suit, tierIndex) {
-  ctx.save();
-  // Sunburst halo for high tiers — foil energy without a rarity word.
-  if (tierIndex >= 3) {
-    ctx.strokeStyle = frame[card.tier].body;
-    ctx.globalAlpha = .5;
-    ctx.lineWidth = Math.max(2, r * .05);
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 12; i++) {
-      const a = i * Math.PI / 6 + .26;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * r * 1.12, cy + Math.sin(a) * r * 1.12);
-      ctx.lineTo(cx + Math.cos(a) * r * 1.34, cy + Math.sin(a) * r * 1.34);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-  const coin = ctx.createRadialGradient(cx - r * .36, cy - r * .42, r * .08, cx, cy, r);
-  coin.addColorStop(0, '#fff6cf');
-  coin.addColorStop(.38, card.suit === 'Meme' ? '#ffc06e' : '#f9d976');
-  coin.addColorStop(.78, '#eda93c');
-  coin.addColorStop(1, '#c97e22');
-  ctx.fillStyle = coin;
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, r * .065); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1.5, r * .04);
-  ctx.beginPath(); ctx.arc(cx, cy, r * .8, -2.4, -.6); ctx.stroke();
-  drawShape(ctx, suit.shape, cx, cy - r * .34, r * .34, suit.color);
-  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, r * .035);
-  // Chunky eyes with highlights.
-  const eyeY = cy + r * .06, eyeGap = r * .3, eyeR = Math.max(2.5, r * .095);
-  ctx.fillStyle = INK;
-  ctx.beginPath(); ctx.arc(cx - eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.arc(cx + eyeGap, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(cx - eyeGap + eyeR * .35, eyeY - eyeR * .35, eyeR * .38, 0, Math.PI * 2);
-  ctx.arc(cx + eyeGap + eyeR * .35, eyeY - eyeR * .35, eyeR * .38, 0, Math.PI * 2); ctx.fill();
-  // Cheeks.
-  ctx.fillStyle = 'rgba(244,114,140,.5)';
-  ctx.beginPath(); ctx.ellipse(cx - r * .52, cy + r * .3, r * .15, r * .09, 0, 0, Math.PI * 2);
-  ctx.ellipse(cx + r * .52, cy + r * .3, r * .15, r * .09, 0, 0, Math.PI * 2); ctx.fill();
-  // Mouth follows the market.
-  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, r * .07); ctx.lineCap = 'round';
-  ctx.beginPath();
-  if ((card.change || 0) >= 0) ctx.arc(cx, cy + r * .16, r * .3, .25, Math.PI - .25);
-  else ctx.arc(cx, cy + r * .62, r * .26, Math.PI + .35, -0.35);
-  ctx.stroke();
-  // Crown sticker for Legendary/Mythic, tilted like a sticker.
-  if (tierIndex >= 3) {
-    ctx.save();
-    ctx.translate(cx + r * .52, cy - r * .86);
-    ctx.rotate(.28);
-    const s = r * .34;
-    ctx.fillStyle = '#ffd94d'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, r * .045); ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-s, s * .55); ctx.lineTo(-s, -s * .35); ctx.lineTo(-s * .38, s * .08); ctx.lineTo(0, -s * .62);
-    ctx.lineTo(s * .38, s * .08); ctx.lineTo(s, -s * .35); ctx.lineTo(s, s * .55); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
   ctx.restore();
 }
 
@@ -166,9 +105,14 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   ctx.save();
   ctx.beginPath(); ctx.roundRect(ax, ay, aw, ah, w * .06); ctx.clip();
   const cx = x + w / 2, cy = ay + ah * .5;
-  // Giant translucent suit silhouette behind the mascot.
-  ctx.globalAlpha = .28;
-  drawShape(ctx, suit.shape, cx, cy - ah * .04, Math.min(aw, ah) * .44, suit.color, card.suit !== 'DeFi');
+  // Soft suit-colour halo behind the coin logo (suit reads as colour wash).
+  ctx.globalAlpha = .3;
+  ctx.beginPath(); ctx.arc(cx, cy, Math.min(aw, ah) * .46, 0, Math.PI * 2);
+  ctx.fillStyle = suit.color; ctx.fill();
+  ctx.globalAlpha = .55; ctx.strokeStyle = suit.color;
+  ctx.lineWidth = Math.max(1.5, w * .01); ctx.setLineDash([w * .03, w * .025]);
+  ctx.beginPath(); ctx.arc(cx, cy, Math.min(aw, ah) * .5, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
   ctx.globalAlpha = 1;
   // Sparkline of the move across the art floor — direction without digits.
   let spark = (card.spark && card.spark.length ? card.spark : [0, 0, 0, 0, 0, 0, 0, card.change || 0]).slice(-8);
@@ -184,10 +128,48 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
     i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
   });
   ctx.stroke();
-  // Ground shadow + mascot, big enough to read at 300px.
+  // Ground shadow + the coin's own brand logo, dominant at 300px.
   ctx.fillStyle = 'rgba(23,49,59,.18)';
   ctx.beginPath(); ctx.ellipse(cx, ay + ah * .9, aw * .3, ah * .045, 0, 0, Math.PI * 2); ctx.fill();
-  drawMascot(ctx, card, cx, cy, Math.min(aw, ah) * .35, suit, tierIndex);
+  // Sunburst halo for high tiers — foil energy without a rarity word.
+  const logoR = Math.min(aw, ah) * .37;
+  if (tierIndex >= 3) {
+    ctx.strokeStyle = frame[card.tier].body; ctx.globalAlpha = .5;
+    ctx.lineWidth = Math.max(2, logoR * .05); ctx.lineCap = 'round';
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6 + .26;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * logoR * 1.14, cy + Math.sin(a) * logoR * 1.14);
+      ctx.lineTo(cx + Math.cos(a) * logoR * 1.36, cy + Math.sin(a) * logoR * 1.36);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  drawCoinLogo(ctx, card.ticker, cx, cy, logoR);
+  // Mood badge: pump/dump arrow sticker on the logo's lower-right edge, so
+  // direction still reads without a face or a number.
+  const moodR = Math.max(8, logoR * .3), moodX = cx + logoR * .78, moodY = cy + logoR * .78;
+  const pumping = (card.change || 0) >= 0;
+  ctx.beginPath(); ctx.arc(moodX, moodY, moodR, 0, Math.PI * 2);
+  ctx.fillStyle = pumping ? '#1d9e63' : '#d93a34'; ctx.fill();
+  ctx.strokeStyle = CREAM; ctx.lineWidth = Math.max(1.8, w * .014); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath();
+  if (pumping) { ctx.moveTo(moodX, moodY - moodR * .48); ctx.lineTo(moodX + moodR * .46, moodY + moodR * .34); ctx.lineTo(moodX - moodR * .46, moodY + moodR * .34); }
+  else { ctx.moveTo(moodX, moodY + moodR * .48); ctx.lineTo(moodX + moodR * .46, moodY - moodR * .34); ctx.lineTo(moodX - moodR * .46, moodY - moodR * .34); }
+  ctx.closePath(); ctx.fill();
+  // Crown sticker for Legendary/Mythic, tilted like a sticker.
+  if (tierIndex >= 3) {
+    ctx.save();
+    ctx.translate(cx + logoR * .58, cy - logoR * .92);
+    ctx.rotate(.28);
+    const cs = logoR * .36;
+    ctx.fillStyle = '#ffd94d'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, logoR * .045); ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-cs, cs * .55); ctx.lineTo(-cs, -cs * .35); ctx.lineTo(-cs * .38, cs * .08); ctx.lineTo(0, -cs * .62);
+    ctx.lineTo(cs * .38, cs * .08); ctx.lineTo(cs, -cs * .35); ctx.lineTo(cs, cs * .55); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
   // Foil shine for the top tiers.
   if (tierIndex >= 3) {
     ctx.globalAlpha = .16; ctx.fillStyle = '#fff';
@@ -203,11 +185,10 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
   }
   ctx.restore();
 
-  // Suit chip sticker, top-left of the art window.
-  const chipR = Math.max(9, w * .085);
-  ctx.beginPath(); ctx.arc(ax + chipR * .55, ay + chipR * .55, chipR, 0, Math.PI * 2);
-  ctx.fillStyle = CREAM; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.8, w * .013); ctx.stroke();
-  drawShape(ctx, suit.shape, ax + chipR * .55, ay + chipR * .55, chipR * .58, suit.color);
+  // Game logo chip, top-left of the art window — the same Pump or Perish
+  // gold-coin rocket mark on every card.
+  const chipR = Math.max(10, w * .095);
+  drawGameLogo(ctx, ax + chipR * .62, ay + chipR * .62, chipR);
 
   // Ability sticker straddling the art window's bottom edge (gameplay info,
   // kept as a sticker — not a text box).
