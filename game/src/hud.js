@@ -13,7 +13,7 @@ export function bar(ctx, x, y, width, height, value, max, color) {
   ctx.beginPath();
   ctx.roundRect(x, y, width * Math.max(0, value / max), height, 8);
   ctx.fill();
-  ctx.strokeStyle = '#c8d7df';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#17313b';
+  ctx.lineWidth = 2;
   ctx.stroke();
 }

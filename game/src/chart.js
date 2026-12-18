@@ -1,8 +1,8 @@
 export function drawChart(ctx, x, y, width, height, card, turn) {
   ctx.save();
   const bg = ctx.createLinearGradient(x, y, x, y + height); bg.addColorStop(0, '#102538'); bg.addColorStop(1, '#081522');
-  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x, y, width, height, 14); ctx.fill();
-  ctx.strokeStyle = '#456178'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x, y, width, height, 18); ctx.fill();
+  ctx.strokeStyle = '#17313b'; ctx.lineWidth = 2.5; ctx.stroke();
   const plotTop = y + 38, plotBottom = y + height - 10, left = x + 18, right = x + width - 15;
   for (let i = 0; i < 4; i++) {
     const gy = plotTop + i * (plotBottom - plotTop) / 3;

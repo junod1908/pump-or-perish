@@ -1,6 +1,7 @@
 [
   { "name": "1-cover.jpg", "query": "?shot=cover&seed=41" },
   { "name": "2-pack.jpg", "query": "?shot=pack&seed=41" },
-  { "name": "3-shock.jpg", "query": "?shot=shock&seed=41" },
-  { "name": "4-champion.jpg", "query": "?shot=champion&seed=41" }
+  { "name": "3-battle.jpg", "query": "?shot=battle&seed=41" },
+  { "name": "4-shock.jpg", "query": "?shot=shock&seed=41" },
+  { "name": "5-champion.jpg", "query": "?shot=champion&seed=41" }
 ]
