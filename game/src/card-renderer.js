@@ -161,6 +161,8 @@ export function drawCard(ctx, card, x, y, width, height, selected = false, alpha
     ctx.globalAlpha = 1;
   }
   drawCoinMascot(ctx, card.ticker, cx, cy, logoR);
+  // Large redundant suit badge: colour + silhouette remains legible at thumbnail size.
+  ctx.beginPath(); ctx.arc(ax + aw * .86, ay + ah * .16, Math.max(15, w * .11), 0, Math.PI * 2); ctx.fillStyle = suit.color; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, w * .018); ctx.stroke(); drawShape(ctx, suit.shape, ax + aw * .86, ay + ah * .16, Math.max(8, w * .065), '#102a3a');
   // Mood badge: pump/dump arrow sticker on the mascot's lower-right edge, so
   // direction still reads without a face or a number.
   const moodR = Math.max(8, logoR * .3), moodX = cx + logoR * .78, moodY = cy + logoR * .78;

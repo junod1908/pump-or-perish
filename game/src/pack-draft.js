@@ -1,19 +1,17 @@
 import { COINS } from './coins.js';
 
 export function makePack(state, count = 5) {
-  const moves = [18, -7, 31, -14, 11, -22, 8, 24, -11, 15];
-  return Array.from({ length: count }, () => {
-    const source = COINS[Math.floor(state.rng() * COINS.length)];
-    const change = moves[Math.floor(state.rng() * moves.length)];
-    return {
-      ...source,
-      price: source.price,
-      spark: [0, 0, 0, 0, 0, 0, 0, 0],
-      change,
-      upgrade: 0,
-      shieldUsed: false,
-    };
-  });
+  const moves=[18,-7,31,-14,11,-22,8,24,-11,15];
+  const used=new Set();
+  const out=[];
+  while(out.length<count && used.size<COINS.length){
+    const source=COINS[Math.floor(state.rng()*COINS.length)];
+    if(used.has(source.id)) continue;
+    used.add(source.id);
+    const change=moves[Math.floor(state.rng()*moves.length)];
+    out.push({...source,price:source.price,spark:[0,0,0,0,0,0,0,0],change,upgrade:0,shieldUsed:false});
+  }
+  return out;
 }
 
 export function openDraft(state) {

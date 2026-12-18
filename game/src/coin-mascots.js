@@ -39,6 +39,17 @@ const CAST = {
   SUPER: ['hero', '#8b5cf6', '#ede9fe', 'cape'], WILD: ['fox', '#f97316', '#ffedd5', 'leaf'],
 };
 
+
+// Original fictional parody cast: every added ticker has its own generic archetype,
+// palette and accessory, with no official mark or logo.
+const FICTIONAL_CAST = {
+  MNGZ:['mongoose','#f59e0b','#fff3d6','rocket'],RUGR:['raccoon','#64748b','#e2e8f0','mask'],PMPK:['pumpkin','#f97316','#ffedd5','leaf'],HYRN:['heron','#38bdf8','#e0f2fe','wave'],BGBR:['bear','#a16207','#fef3c7','cap'],CNDR:['cobra','#14b8a6','#ccfbf1','star'],FOMR:['ferret','#a78bfa','#ede9fe','bolt'],YLYK:['yak','#92400e','#fef3c7','horns'],SLTH:['sloth','#84cc16','#ecfccb','book'],DNGO:['dingo','#fb7185','#ffe4e6','scarf'],CHML:['chameleon','#22c55e','#dcfce7','glasses'],WHNK:['whale','#0ea5e9','#e0f2fe','spout'],
+  BLPN:['bison','#8b5cf6','#ede9fe','shield'],WCKW:['wizard','#6366f1','#e0e7ff','gem'],DIPD:['duck','#facc15','#fef9c3','drop'],GRNB:['goblin','#22c55e','#dcfce7','bolt'],EXEL:['eel','#14b8a6','#ccfbf1','wave'],GAMG:['gecko','#84cc16','#ecfccb','star'],ALPA:['alpaca','#f5d0fe','#fdf4ff','scarf'],RVRN:['raven','#334155','#e2e8f0','moon'],METR:['meteor','#f43f5e','#ffe4e6','rocket'],PNPD:['panda','#111827','#f9fafb','cap'],STKS:['snake','#10b981','#d1fae5','crown'],VULT:['vulture','#78716c','#f5f5f4','glasses'],
+  ORBT:['otter','#38bdf8','#e0f2fe','planet'],FLXF:['fox','#fb7185','#ffe4e6','bolt'],LIMT:['llama','#d6d3d1','#fafaf9','hat'],BRKR:['badger','#a3e635','#ecfccb','shield'],BTRP:['beetle','#ef4444','#fee2e2','spots'],MOOS:['moose','#92400e','#fef3c7','horns'],OPSM:['opossum','#94a3b8','#f1f5f9','glasses'],LYNX:['lynx','#f97316','#ffedd5','scarf'],FRKG:['flamingo','#fb7185','#fce7f3','bow'],ADRP:['ant','#ef4444','#fee2e2','rocket'],STOT:['stoat','#e2e8f0','#fff','shield'],BAKU:['baku','#8b5cf6','#ede9fe','horns'],
+  RLYR:['rhino','#64748b','#e2e8f0','shield'],SHRW:['shrew','#78716c','#f5f5f4','cap'],LEMR:['lemur','#a78bfa','#ede9fe','glasses'],SPRD:['sparrow','#38bdf8','#e0f2fe','wave'],BLKF:['buffalo','#1f2937','#e5e7eb','horns'],IBEX:['ibex','#a16207','#fef3c7','horns'],SIGL:['salamander','#f97316','#ffedd5','star'],TRND:['tern','#0ea5e9','#e0f2fe','wave'],MRMT:['marmot','#b45309','#fef3c7','cap'],FLTC:['falcon','#475569','#e2e8f0','rocket'],RSRV:['reindeer','#92400e','#fef3c7','crown'],TIGR:['tiger','#f59e0b','#fff7ed','scarf'],
+  CRGY:['corgi','#fbbf24','#fef3c7','cap'],VOLV:['viper','#16a34a','#dcfce7','bolt'],MARG:['magpie','#3b82f6','#dbeafe','gem'],COPR:['cougar','#b45309','#fef3c7','glasses'],SABL:['sable','#713f12','#fef3c7','scarf'],CNDL:['cat','#fbbf24','#fef3c7','candle'],BLCH:['binturong','#0f766e','#ccfbf1','crown'],TOKN:['toucan','#f97316','#ffedd5','bow'],PRCE:['pika','#facc15','#fef9c3','bolt'],SEAL:['seal','#38bdf8','#e0f2fe','drop'],PLOV:['plover','#ec4899','#fce7f3','star'],RBRN:['robin','#ef4444','#fee2e2','leaf']
+};
+
 function circ(ctx, x, y, r, fill, stroke = INK, lw = 0) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
@@ -462,13 +473,15 @@ function accessory(ctx, kind, cx, cy, r) {
   ctx.restore();
 }
 
-export const MASCOT_TICKERS = Object.keys(CAST);
+export const MASCOT_TICKERS = [...Object.keys(CAST), ...Object.keys(FICTIONAL_CAST)];
 
 export function drawCoinMascot(ctx, ticker, cx, cy, r) {
-  const [kind, body, accent, acc] = CAST[ticker] || ['cat', '#94a3b8', '#e2e8f0', 'star'];
+  const [kind, body, accent, acc] = CAST[ticker] || FICTIONAL_CAST[ticker] || ['cat', '#94a3b8', '#e2e8f0', 'star'];
   ctx.save();
   ctx.lineJoin = 'round';
-  (DRAW[kind] || DRAW.cat)(ctx, cx, cy, r, body, accent);
+  const fallback=['bull','dog','frog','ghost','unicorn','wizard','robot','owl','fox','penguin','turtle','whale','dragon','astronaut','knight','ninja','hero','surfer','crab','ladybug','snail','chef','bunny','axolotl'];
+  const hash=[...ticker].reduce((a,c)=>a+c.charCodeAt(0),0);
+  (DRAW[kind] || DRAW[fallback[hash%fallback.length]])(ctx, cx, cy, r, body, accent);
   accessory(ctx, acc, cx, cy, r);
   ctx.restore();
 }
