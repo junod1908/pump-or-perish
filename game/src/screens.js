@@ -24,9 +24,8 @@ function miniHandCard(ctx,card,x,y,w,h){
 export function drawTitle(ctx,w,h){
   drawBackdrop(ctx,w,h);
   panel(ctx,22,8,w-44,108,'#fffdf5','#17313b');
-  titleLine(ctx,'Pump or Perish:',37,35,'#92400e');
-  titleLine(ctx,'240 Coin Cards, 24 Bosses, 36 Shocks,',73,24,'#173b35');
-  titleLine(ctx,'Moonshot Chains & Pump Combos',100,23,'#173b35');
+  titleLine(ctx,'PUMP OR PERISH',40,56,'#92400e');
+  titleLine(ctx,'240 COIN CARDS • 24 BOSSES • 36 SHOCKS • MOONSHOT x5',88,26,'#173b35');
   panel(ctx,28,126,455,74,'#e8fff2','#17313b',18);
   ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#173b35';ctx.font='1000 22px system-ui';ctx.fillText('YOU  •  58 / 100 HP',48,155);hpBar(ctx,48,165,410,58,100,'#35d58a');
   panel(ctx,797,126,455,74,'#fff0e8','#17313b',18);
